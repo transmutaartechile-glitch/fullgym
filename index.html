@@ -130,7 +130,7 @@
     .btn-danger { background: var(--rose-bg); color: #fda4af; border-color: rgba(244, 63, 94, 0.4); }
     .btn-sm { padding: 5px 8px; font-size: 11px; border-radius: 8px; }
 
-    /* NAV TABS */
+    /* NAV TABS - ALL VISIBLE IN FULL SCREEN GRID */
     .nav-bar {
       background: var(--bg-900);
       border-bottom: 1px solid var(--border);
@@ -143,8 +143,11 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
     }
+    @media (max-width: 920px) {
+      .nav-grid { grid-template-columns: repeat(3, 1fr); }
+    }
     @media (max-width: 520px) {
-      .nav-grid { grid-template-columns: 1fr; }
+      .nav-grid { grid-template-columns: repeat(2, 1fr); }
     }
     .nav-tab {
       background: var(--bg-850);
@@ -169,7 +172,7 @@
       box-shadow: 0 2px 10px rgba(245, 158, 11, 0.28);
     }
 
-    /* STICKY ACTIVE STUDENT RIBBON */
+    /* STICKY ACTIVE STUDENT RIBBON (VISIBLE WHILE SCROLLING) */
     .sticky-student-ribbon {
       position: sticky;
       top: 106px;
@@ -180,6 +183,7 @@
       padding: 6px 14px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
     }
+
     .sticky-ribbon-inner {
       max-width: 1180px;
       margin: 0 auto;
@@ -464,7 +468,7 @@
     body.mobile-preview-mode .header-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
     body.mobile-preview-mode .header-actions > div:first-child { grid-column: 1 / -1; }
     body.mobile-preview-mode #activeStudentSelect { grid-column: 1 / -1; width: 100% !important; min-width: 0 !important; }
-    body.mobile-preview-mode .nav-grid { grid-template-columns: 1fr; }
+    body.mobile-preview-mode .nav-grid { grid-template-columns: repeat(2, 1fr); }
     body.mobile-preview-mode .sticky-student-ribbon { position: static; }
     body.mobile-preview-mode .grid-2,
     body.mobile-preview-mode .grid-3,
@@ -792,7 +796,7 @@
     </div>
   </div>
 
-  <!-- MODAL: EVALUACIÓN ANTROPOMÉTRICA -->
+  <!-- MODAL: EVALUACIÓN ANTROPOMÉTRICA (4 PLIEGUES + PESO, CINTURA, CADERA) -->
   <div id="evalModal" class="modal-backdrop hidden no-print">
     <div class="modal-panel">
       <div class="modal-header">
@@ -1082,6 +1086,7 @@
       "Tríceps",
       "Cuádriceps",
       "Femoral",
+      "Glúteos",
       "Pantorrillas",
       "Abdomen"
     ];
@@ -1226,32 +1231,172 @@
       });
     }
 
-    function buildDefaultCustomDays(freq) {
+    const MALE_9_MUSCLES = [
+      "Pectoral", "Espalda", "Hombros", "Bíceps", "Tríceps",
+      "Cuádriceps", "Femoral", "Pantorrillas", "Abdomen"
+    ];
+
+    function buildGenderBaseRoutinePlan(sexo = "M") {
+      const isFemale = String(sexo).toUpperCase() === "F";
+      const week1To4Muscles = isFemale ? [...MUSCLE_GROUPS] : [...MALE_9_MUSCLES];
+
+      const month1Days = [
+        {
+          title: isFemale
+            ? "Programa Base Mujer · Full Body (10 Músculos)"
+            : "Programa Base Hombre · Full Body (9 Músculos · Sin Glúteos)",
+          slots: week1To4Muscles.map(m => ({
+            muscle: m,
+            sets: 3,
+            method: "Series Planas",
+            weeklySets: { 1: 3, 2: 4, 3: 4, 4: 4 },
+            weeklyMethods: {
+              1: "Series Planas",
+              2: "Series Planas",
+              3: "Piramidales",
+              4: "Piramidales"
+            },
+            weeklyNotes: {
+              1: "Con pesos controlables bajos (3 series planas)",
+              2: "Con pesos básicos (4 series planas)",
+              3: "Piramidales con 2 pesos (4 series)",
+              4: "Piramidales con 2 pesos (4 series)"
+            },
+            note: "Con pesos controlables bajos (3 series planas)"
+          }))
+        }
+      ];
+
+      const month2Days = isFemale
+        ? [
+            {
+              title: "Día 1 · Tren Superior (5 Músculos)",
+              slots: ["Pectoral", "Espalda", "Hombros", "Bíceps", "Tríceps"].map(m => ({
+                muscle: m,
+                sets: 4,
+                method: "Series Planas",
+                weeklySets: { 5: 4, 6: 4, 7: 4, 8: 4 },
+                weeklyMethods: { 5: "Series Planas", 6: "Series Planas", 7: "Piramidales", 8: "Piramidales" },
+                weeklyNotes: {
+                  5: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)",
+                  6: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)",
+                  7: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)",
+                  8: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)"
+                },
+                note: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)"
+              }))
+            },
+            {
+              title: "Día 2 · Tren Inferior y Core (5 Músculos · Incluye Glúteos)",
+              slots: ["Cuádriceps", "Femoral", "Glúteos", "Pantorrillas", "Abdomen"].map(m => ({
+                muscle: m,
+                sets: 4,
+                method: "Series Planas",
+                weeklySets: { 5: 4, 6: 4, 7: 4, 8: 4 },
+                weeklyMethods: { 5: "Series Planas", 6: "Series Planas", 7: "Piramidales", 8: "Piramidales" },
+                weeklyNotes: {
+                  5: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)",
+                  6: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)",
+                  7: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)",
+                  8: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)"
+                },
+                note: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)"
+              }))
+            }
+          ]
+        : [
+            {
+              title: "Día 1 · Tren Superior Principal (4 Músculos)",
+              slots: ["Pectoral", "Espalda", "Hombros", "Bíceps"].map(m => ({
+                muscle: m,
+                sets: 4,
+                method: "Series Planas",
+                weeklySets: { 5: 4, 6: 4, 7: 4, 8: 4 },
+                weeklyMethods: { 5: "Series Planas", 6: "Series Planas", 7: "Piramidales", 8: "Piramidales" },
+                weeklyNotes: {
+                  5: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)",
+                  6: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)",
+                  7: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)",
+                  8: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)"
+                },
+                note: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)"
+              }))
+            },
+            {
+              title: "Día 2 · Tren Inferior, Tríceps y Abdomen (5 Músculos)",
+              slots: ["Tríceps", "Cuádriceps", "Femoral", "Pantorrillas", "Abdomen"].map(m => ({
+                muscle: m,
+                sets: 4,
+                method: "Series Planas",
+                weeklySets: { 5: 4, 6: 4, 7: 4, 8: 4 },
+                weeklyMethods: { 5: "Series Planas", 6: "Series Planas", 7: "Piramidales", 8: "Piramidales" },
+                weeklyNotes: {
+                  5: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)",
+                  6: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)",
+                  7: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)",
+                  8: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)"
+                },
+                note: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)"
+              }))
+            }
+          ];
+
+      return {
+        freq: "1",
+        durationWeeks: 8,
+        selectedWeek: 1,
+        templateTag: isFemale ? "base_mujer_10" : "base_hombre_9",
+        weeklyPhases: [
+          "p1_f1", "p1_f1", "p1_f1", "p1_f1",
+          "p1_f2", "p1_f2", "p1_f2", "p1_f2"
+        ],
+        days: month1Days,
+        month2Days: month2Days,
+        logs: {}
+      };
+    }
+
+    function buildDefaultCustomDays(freq, sexo = "M") {
       const f = String(freq);
+      const isFemale = String(sexo).toUpperCase() === "F";
       if (f === "1") {
+        const list = isFemale ? MUSCLE_GROUPS : MALE_9_MUSCLES;
         return [
           {
-            title: "Día 1 · Full Body Completo (9 Grupos Musculares)",
-            slots: MUSCLE_GROUPS.map(m => ({
+            title: isFemale
+              ? "Día 1 · Full Body Completo (10 Grupos Musculares)"
+              : "Día 1 · Full Body Completo (9 Grupos Musculares · Sin Glúteos)",
+            slots: list.map(m => ({
               muscle: m,
               sets: 3,
               method: "Series Planas",
-              note: ""
+              note: "Con pesos controlables bajos"
             }))
           }
         ];
       }
       if (f === "2") {
-        return [
-          {
-            title: "Día 1 · Tren Superior (4 Músculos)",
-            slots: ["Pectoral", "Espalda", "Hombros", "Bíceps"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
-          },
-          {
-            title: "Día 2 · Tren Inferior y Brazos/Core (4 Músculos)",
-            slots: ["Cuádriceps", "Femoral", "Tríceps", "Abdomen"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
-          }
-        ];
+        return isFemale
+          ? [
+              {
+                title: "Día 1 · Tren Superior (5 Músculos)",
+                slots: ["Pectoral", "Espalda", "Hombros", "Bíceps", "Tríceps"].map(m => ({ muscle: m, sets: 4, method: "Series Planas", note: "" }))
+              },
+              {
+                title: "Día 2 · Tren Inferior y Core (5 Músculos)",
+                slots: ["Cuádriceps", "Femoral", "Glúteos", "Pantorrillas", "Abdomen"].map(m => ({ muscle: m, sets: 4, method: "Series Planas", note: "" }))
+              }
+            ]
+          : [
+              {
+                title: "Día 1 · Tren Superior (4 Músculos)",
+                slots: ["Pectoral", "Espalda", "Hombros", "Bíceps"].map(m => ({ muscle: m, sets: 4, method: "Series Planas", note: "" }))
+              },
+              {
+                title: "Día 2 · Tren Inferior, Tríceps y Core (5 Músculos)",
+                slots: ["Tríceps", "Cuádriceps", "Femoral", "Pantorrillas", "Abdomen"].map(m => ({ muscle: m, sets: 4, method: "Series Planas", note: "" }))
+              }
+            ];
       }
       if (f === "4") {
         return [
@@ -1264,12 +1409,12 @@
             slots: ["Espalda", "Bíceps"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
           },
           {
-            title: "Día 3 · Cuádriceps y Pantorrillas (2 Músculos)",
-            slots: ["Cuádriceps", "Pantorrillas"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
+            title: "Día 3 · Cuádriceps, Glúteos y Pantorrillas (3 Músculos)",
+            slots: ["Cuádriceps", "Glúteos", "Pantorrillas"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
           },
           {
-            title: "Día 4 · Hombros y Femoral (2 Músculos)",
-            slots: ["Hombros", "Femoral"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
+            title: "Día 4 · Hombros, Femoral y Abdomen (3 Músculos)",
+            slots: ["Hombros", "Femoral", "Abdomen"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
           }
         ];
       }
@@ -1283,28 +1428,20 @@
           slots: ["Espalda", "Bíceps", "Abdomen"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
         },
         {
-          title: "Día 3 · Tren Inferior Completo (3 Músculos)",
-          slots: ["Cuádriceps", "Femoral", "Pantorrillas"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
+          title: "Día 3 · Tren Inferior Completo (4 Músculos)",
+          slots: ["Cuádriceps", "Femoral", "Glúteos", "Pantorrillas"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
         }
       ];
     }
 
     function ensureStudentCustomPlan(st) {
       if (!st.customPlan || !Array.isArray(st.customPlan.days)) {
-        const f = ["1", "2", "3", "4"].includes(String(st.plan?.freq)) ? String(st.plan.freq) : "3";
-        st.customPlan = {
-          freq: f,
-          durationWeeks: 16,
-          selectedWeek: 1,
-          weeklyPhases: Array.from({ length: 16 }, (_, i) => (i < 4 ? "p1_f1" : i < 8 ? "p1_f2" : i < 12 ? "p1_f3" : "p1_f4")),
-          days: buildDefaultCustomDays(f),
-          logs: {}
-        };
+        st.customPlan = buildGenderBaseRoutinePlan(st.sexo || "M");
       }
-      const dur = Number(st.customPlan.durationWeeks) || 16;
+      const dur = Number(st.customPlan.durationWeeks) || 8;
       if (!Array.isArray(st.customPlan.weeklyPhases)) st.customPlan.weeklyPhases = [];
       while (st.customPlan.weeklyPhases.length < dur) {
-        st.customPlan.weeklyPhases.push("p1_f1");
+        st.customPlan.weeklyPhases.push(st.customPlan.weeklyPhases.length < 4 ? "p1_f1" : "p1_f2");
       }
       if (!st.customPlan.logs) st.customPlan.logs = {};
     }
@@ -1367,7 +1504,7 @@
           }
         ]
       };
-      ensureStudentCustomPlan(st);
+      st.customPlan = buildGenderBaseRoutinePlan(sexo);
       return st;
     }
 
@@ -1408,8 +1545,8 @@
           freq: "2",
           startOffset: -6,
           doneWeeks: 1,
-          activeWeek: 2,
-          antecedentes: "Mes 1 (Sem 2) · Pirámide I Fase I. Inicio acondicionamiento general.",
+          activeWeek: 1,
+          antecedentes: "Mes 1 (Sem 1) · Rutina Base Mujer (10 músculos con Glúteos).",
           evals: [
             { dateOffset: -6, label: "Evaluación Inicial (Mes 1)", peso: 64.5, cintura: 76.0, cadera: 99.0, biceps: 11.0, triceps: 18.0, subescapular: 17.5, suprailiaco: 21.0 }
           ]
@@ -1425,12 +1562,12 @@
           objetivo: "Déficit",
           fcReposo: 70,
           freq: "3",
-          startOffset: -26,
+          startOffset: -25,
           doneWeeks: 3,
-          activeWeek: 4,
-          antecedentes: "Mes 1 (Sem 4) · Cerrando Fase I Adaptación al 60%.",
+          activeWeek: 1,
+          antecedentes: "Mes 1 · Rutina Base Hombre (9 músculos sin glúteos).",
           evals: [
-            { dateOffset: -26, label: "Evaluación Inicial (Día 1)", peso: 85.2, cintura: 92.0, cadera: 102.0, biceps: 9.5, triceps: 16.0, subescapular: 21.0, suprailiaco: 25.0 },
+            { dateOffset: -25, label: "Evaluación Inicial (Día 1)", peso: 85.2, cintura: 92.0, cadera: 102.0, biceps: 9.5, triceps: 16.0, subescapular: 21.0, suprailiaco: 25.0 },
             { dateOffset: -1, label: "Control Cierre Mes 1", peso: 84.0, cintura: 90.2, cadera: 101.0, biceps: 9.0, triceps: 15.0, subescapular: 19.5, suprailiaco: 23.0 }
           ]
         },
@@ -1447,52 +1584,11 @@
           freq: "3",
           startOffset: -10,
           doneWeeks: 5,
-          activeWeek: 6,
-          antecedentes: "Mes 2 (Sem 6) · Pirámide I Fase II (2 ejercicios por músculo).",
+          activeWeek: 5,
+          antecedentes: "Mes 2 (Sem 5) · División 2 días (5 músculos + 5 músculos con Glúteos).",
           evals: [
             { dateOffset: -38, label: "Evaluación Inicial (Mes 1)", peso: 62.4, cintura: 73.5, cadera: 96.5, biceps: 10.0, triceps: 16.5, subescapular: 15.0, suprailiaco: 18.5 },
             { dateOffset: -8, label: "Control Inicio Mes 2", peso: 61.0, cintura: 71.8, cadera: 95.5, biceps: 9.0, triceps: 15.0, subescapular: 13.8, suprailiaco: 16.5 }
-          ]
-        },
-        {
-          nombre: "Sebastián Paredes Díaz",
-          phone: "56981234504",
-          trainerId: "tr_rodrigo_vargas",
-          sexo: "M",
-          edad: 24,
-          estatura: 1.74,
-          peso: 70.8,
-          objetivo: "Volumen",
-          fcReposo: 64,
-          freq: "3",
-          startOffset: -24,
-          doneWeeks: 7,
-          activeWeek: 8,
-          antecedentes: "Mes 2 (Sem 8) · Fase II Desarrollo Base en superávit limpio.",
-          evals: [
-            { dateOffset: -52, label: "Evaluación Inicial (Mes 1)", peso: 68.5, cintura: 77.0, cadera: 93.0, biceps: 5.5, triceps: 9.0, subescapular: 11.0, suprailiaco: 12.5 },
-            { dateOffset: -5, label: "Control Mes 2", peso: 70.8, cintura: 78.0, cadera: 94.5, biceps: 5.8, triceps: 9.5, subescapular: 11.5, suprailiaco: 13.0 }
-          ]
-        },
-        {
-          nombre: "Fernanda Castro Araya",
-          phone: "56981234505",
-          trainerId: "tr_leydi_leiva",
-          sexo: "F",
-          edad: 33,
-          estatura: 1.62,
-          peso: 66.2,
-          objetivo: "Déficit",
-          fcReposo: 68,
-          freq: "4",
-          startOffset: -14,
-          doneWeeks: 9,
-          activeWeek: 10,
-          antecedentes: "Mes 3 (Sem 10) · Pirámide I Fase III Hipertrofia (3 ejercicios/músculo).",
-          evals: [
-            { dateOffset: -68, label: "Evaluación Inicial (Mes 1)", peso: 69.5, cintura: 80.5, cadera: 103.0, biceps: 12.5, triceps: 20.0, subescapular: 19.0, suprailiaco: 23.0 },
-            { dateOffset: -36, label: "Control Mes 2", peso: 67.8, cintura: 78.0, cadera: 101.0, biceps: 11.2, triceps: 18.2, subescapular: 17.2, suprailiaco: 20.5 },
-            { dateOffset: -6, label: "Control Mes 3", peso: 66.2, cintura: 76.0, cadera: 99.5, biceps: 10.2, triceps: 16.8, subescapular: 15.8, suprailiaco: 18.5 }
           ]
         }
       ];
@@ -1516,14 +1612,7 @@
         });
         st.id = `st_demo_${index + 1}`;
         markWeeksUpTo(st, sp.doneWeeks);
-        st.customPlan.durationWeeks = 16;
         st.customPlan.selectedWeek = sp.activeWeek;
-        st.customPlan.weeklyPhases = [
-          "p1_f1", "p1_f1", "p1_f1", "p1_f1",
-          "p1_f2", "p1_f2", "p1_f2", "p1_f2",
-          "p1_f3", "p1_f3", "p1_f3", "p1_f3",
-          "p1_f4", "p1_f4", "p1_f4", "p1_f4"
-        ];
         st.evaluations = sp.evals.map((ev, eIdx) => ({
           id: `ev_${st.id}_${eIdx + 1}`,
           date: shiftISOFromToday(ev.dateOffset),
@@ -2251,7 +2340,6 @@
 
       const main = document.getElementById("appMainContent");
       main.innerHTML = `
-        <!-- FICHA PERSONAL Y ASIGNACIÓN DE ENTRENADOR -->
         <section class="card">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
             <div>
@@ -2278,7 +2366,6 @@
           </div>
         </section>
 
-        <!-- PLAN MENSUAL, CLASES RECUPERATIVAS Y COBRANZA -->
         <section class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <div>
@@ -2381,7 +2468,7 @@
           </div>
         </section>
 
-        <!-- CHECKLIST MAESTRO DE AVANCE (24 SEMANAS · SEGÚN PLAN ELEGIDO) -->
+        <!-- CHECKLIST MAESTRO DE AVANCE (24 SEMANAS) -->
         <section class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div>
@@ -2735,10 +2822,13 @@
               <button onclick="changeAgendaWeek(-1)" class="btn btn-dark btn-sm">◀ Anterior</button>
               <button onclick="changeAgendaWeek(0)" class="btn btn-dark btn-sm">Hoy</button>
               <button onclick="changeAgendaWeek(1)" class="btn btn-dark btn-sm">Siguiente ▶</button>
+              <button onclick="copyAgendaDayToNextWeek()" class="btn btn-blue btn-sm" title="Copiar todos los alumnos citados de este día a la misma hora de la próxima semana">📅 Trasladar ${activeDay.name} ➔ Próx. Sem</button>
+              <button onclick="copyAgendaFullWeekToNextWeek()" class="btn btn-amber btn-sm" title="Copiar toda la semana (Lunes a Sábado) a la semana siguiente">📆 Trasladar Semana Completa ➔</button>
               <button onclick="openScheduleReportModal()" class="btn btn-emerald btn-sm">📋 Reporte Horarios</button>
             </div>
           </div>
 
+          <!-- SELECTOR DE DÍAS -->
           <div class="agenda-days-grid no-print" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; margin-bottom:12px;">
             ${days.map(d => {
               let countDay = 0;
@@ -2753,6 +2843,7 @@
             }).join("")}
           </div>
 
+          <!-- GRILLA HORARIA DEL DÍA SELECCIONADO -->
           <div class="table-wrap">
             <table>
               <thead>
@@ -2816,6 +2907,77 @@
     window.changeAgendaWeek = function(delta) {
       agendaWeekOffset = delta === 0 ? 0 : agendaWeekOffset + delta;
       renderAll();
+    };
+
+    window.copyAgendaDayToNextWeek = function() {
+      const days = getWeekDays(agendaWeekOffset);
+      const activeDay = days[selectedAgendaDayIdx] || days[0];
+      let copiedCount = 0;
+
+      AGENDA_HOURS.forEach(hr => {
+        const srcKey = `${activeDay.iso}_${hr}`;
+        const dstKey = shiftSlotKeyByWeeks(srcKey, 1);
+        const srcEntries = db.agenda[srcKey] || [];
+        if (srcEntries.length === 0) return;
+
+        if (!db.agenda[dstKey]) db.agenda[dstKey] = [];
+        srcEntries.forEach(item => {
+          if (!db.agenda[dstKey].some(e => e.studentId === item.studentId)) {
+            db.agenda[dstKey].push({
+              studentId: item.studentId,
+              status: "pending",
+              recurrenceId: item.recurrenceId || null
+            });
+            copiedCount++;
+          }
+        });
+      });
+
+      if (copiedCount === 0) {
+        showToast(`⚠️ No hay citas nuevas para trasladar desde ${activeDay.name} ${activeDay.shortDate}`);
+        return;
+      }
+
+      agendaWeekOffset += 1;
+      saveDB();
+      renderAll();
+      showToast(`✓ ${copiedCount} cita(s) del ${activeDay.name} trasladadas a la próxima semana`);
+    };
+
+    window.copyAgendaFullWeekToNextWeek = function() {
+      const days = getWeekDays(agendaWeekOffset);
+      let copiedCount = 0;
+
+      days.forEach(dayObj => {
+        AGENDA_HOURS.forEach(hr => {
+          const srcKey = `${dayObj.iso}_${hr}`;
+          const dstKey = shiftSlotKeyByWeeks(srcKey, 1);
+          const srcEntries = db.agenda[srcKey] || [];
+          if (srcEntries.length === 0) return;
+
+          if (!db.agenda[dstKey]) db.agenda[dstKey] = [];
+          srcEntries.forEach(item => {
+            if (!db.agenda[dstKey].some(e => e.studentId === item.studentId)) {
+              db.agenda[dstKey].push({
+                studentId: item.studentId,
+                status: "pending",
+                recurrenceId: item.recurrenceId || null
+              });
+              copiedCount++;
+            }
+          });
+        });
+      });
+
+      if (copiedCount === 0) {
+        showToast("⚠️ No hay citas nuevas en esta semana para trasladar");
+        return;
+      }
+
+      agendaWeekOffset += 1;
+      saveDB();
+      renderAll();
+      showToast(`✓ Semana completa trasladada (${copiedCount} cita(s) copiadas a la próxima semana)`);
     };
 
     window.selectAgendaDay = function(idx) {
@@ -3101,7 +3263,7 @@
       const selWeek = Number(cp.selectedWeek) || 1;
       const weekInMonth = ((selWeek - 1) % 4) + 1;
       const isOneDay = freq === "1";
-      const targetQuota = freq === "1" ? 9 : freq === "2" ? 4 : freq === "3" ? 3 : 2;
+      const targetQuota = freq === "1" ? 10 : freq === "2" ? 5 : freq === "3" ? 4 : 3;
       const assignedPhaseId = cp.weeklyPhases[selWeek - 1] || "p1_f1";
       const assignedPhaseObj = PHASES_CATALOG.find(p => p.id === assignedPhaseId) || PHASES_CATALOG[0];
       const otherStudents = db.students.filter(s => s.id !== student.id);
@@ -3114,7 +3276,7 @@
               <span class="kicker">Planificación a Medida · Full Gym</span>
               <h2 class="section-title">Creador de Rutinas y Periodización Semanal</h2>
               <p class="section-desc">
-                Regla: <strong>1 Día</strong> (9 músculos) · <strong>2 Días</strong> (4 músc/día) · <strong>3 Días</strong> (3 músc/día) · <strong>4 Días</strong> (2 músc/día). Series editables en todas las etapas.
+                Catálogo de <strong>10 Músculos</strong> (incluye <strong>Glúteos</strong>): <strong>1 Día / Pirámide I</strong> (hasta 10 músculos) · <strong>2 Días</strong> (5 músc/día) · <strong>3 Días</strong> (3-4 músc/día) · <strong>4 Días</strong> (2-3 músc/día).
               </p>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;" class="no-print">
@@ -3124,19 +3286,33 @@
             </div>
           </div>
 
-          <!-- 2 RUTINAS ESTÁNDAR DE 4 MESES (16 SEMANAS) SEGÚN PIRÁMIDES -->
-          <div class="card-inner no-print" style="margin-bottom:12px; border-color:var(--amber); background:rgba(245,158,11,0.07);">
+          <!-- PLANTILLAS BASE POR SEXO (MES 1 FULL BODY + MES 2 DIVISIÓN 2 DÍAS) Y 4 MESES PIRÁMIDES -->
+          <div class="card-inner no-print" style="margin-bottom:12px; border-color:var(--amber); background:rgba(245,158,11,0.07); display:flex; flex-direction:column; gap:8px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
               <div>
-                <span class="kicker">Plantillas Oficiales Full Gym · 4 Meses (16 Semanas)</span>
-                <strong style="font-size:12.5px;">Aplicar Rutina Estándar de 4 Meses según Pirámide:</strong>
+                <span class="kicker">Rutinas Base Estándar para Alumnos Nuevos · Mes 1 (Full Body) + Mes 2 (División 2 Días)</span>
+                <strong style="font-size:12.5px;">Asignar Rutina Base según Sexo (Semanas 1 a 8):</strong>
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" onclick="applyStandard4MonthPyramid(1)" class="btn btn-amber btn-sm">
-                  🏛️ Rutina Estándar 1: Pirámide I (4 Meses · Fases I→IV)
+                <button type="button" onclick="applyGenderBaseRoutine('M')" class="btn btn-amber btn-sm">
+                  👨 Rutina Base Hombre (9 Músculos · Sem 1-4 FB / Sem 5-8 2 Días)
+                </button>
+                <button type="button" onclick="applyGenderBaseRoutine('F')" class="btn btn-emerald btn-sm">
+                  👩 Rutina Base Mujer (10 Músculos · Sem 1-4 FB / Sem 5-8 2 Días)
+                </button>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid rgba(255,255,255,0.08); padding-top:8px;">
+              <div>
+                <span class="kicker" style="color:var(--fg-blue-light);">Macrociclo Completo 4 Meses (16 Semanas)</span>
+                <span style="font-size:12px; color:var(--text-muted);">Progresión extendida por fases piramidales:</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" onclick="applyStandard4MonthPyramid(1)" class="btn btn-dark btn-sm">
+                  🏛️ Pirámide I (4 Meses · Fases I→IV)
                 </button>
                 <button type="button" onclick="applyStandard4MonthPyramid(2)" class="btn btn-blue btn-sm">
-                  ⚡ Rutina Estándar 2: Pirámide II (4 Meses · Densidad y Superseries)
+                  ⚡ Pirámide II (4 Meses · Densidad y Superseries)
                 </button>
               </div>
             </div>
@@ -3162,10 +3338,10 @@
             <div class="card-inner">
               <label style="display:block; font-size:11px; font-weight:700; color:var(--amber-light); margin-bottom:4px;">Frecuencia Semanal</label>
               <select onchange="changeCustomPlanFreq(this.value)" class="select">
-                <option value="1" ${freq === "1" ? "selected" : ""}>1 Día / Sem (Full Body 9 Músculos)</option>
-                <option value="2" ${freq === "2" ? "selected" : ""}>2 Días / Sem (4 Músculos por Día)</option>
-                <option value="3" ${freq === "3" ? "selected" : ""}>3 Días / Sem (3 Músculos por Día)</option>
-                <option value="4" ${freq === "4" ? "selected" : ""}>4 Días / Sem (2 Músculos por Día)</option>
+                <option value="1" ${freq === "1" ? "selected" : ""}>1 Día / Sem · Pirámide I (10 Músculos Full Body)</option>
+                <option value="2" ${freq === "2" ? "selected" : ""}>2 Días / Sem (5 Músculos por Día)</option>
+                <option value="3" ${freq === "3" ? "selected" : ""}>3 Días / Sem (3-4 Músculos por Día)</option>
+                <option value="4" ${freq === "4" ? "selected" : ""}>4 Días / Sem (2-3 Músculos por Día)</option>
               </select>
             </div>
             <div class="card-inner">
@@ -3219,32 +3395,46 @@
             </div>
           </div>
 
+          ${selWeek >= 5 && Array.isArray(cp.month2Days) ? `
+            <div class="card-inner no-print" style="margin-bottom:12px; border-color:var(--emerald); background:rgba(16,185,129,0.08); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <span class="kicker" style="color:#6ee7b7;">Mes 2 Activo (Semanas 5 a 8) · División en 2 Días</span>
+                <span style="font-size:12px;">Cambiar método de toda la Semana ${selWeek} entre Series Planas o Piramidales:</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" onclick="setAllSlotsMethodForWeek(${selWeek}, 'Series Planas')" class="btn btn-dark btn-sm">📏 Todo a Series Planas</button>
+                <button type="button" onclick="setAllSlotsMethodForWeek(${selWeek}, 'Piramidales')" class="btn btn-amber btn-sm">📐 Todo a Piramidales</button>
+              </div>
+            </div>
+          ` : ""}
+
+          <!-- BLOQUES DE DÍAS CON MÉTODO DE ENTRENAMIENTO (SERIES EDITABLES + TIPO) Y NOTAS -->
           <div style="display:flex; flex-direction:column; gap:12px;">
-            ${cp.days.map((dayObj, dIdx) => {
+            ${(selWeek >= 5 && Array.isArray(cp.month2Days) ? cp.month2Days : cp.days).map((dayObj, dIdx) => {
+              const isM2 = selWeek >= 5 && Array.isArray(cp.month2Days);
+              const effectiveQuota = isM2 ? 5 : targetQuota;
               const selectedMuscles = dayObj.slots.map(s => s.muscle);
               return `
                 <div class="card-inner">
                   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                    <input type="text" value="${dayObj.title}" onchange="updateCustomDayTitle(${dIdx}, this.value)"
-                      class="input" style="max-width:380px; font-weight:800; color:var(--amber-light);" />
-                    <span class="badge ${dayObj.slots.length === targetQuota ? 'badge-emerald' : 'badge-amber'}">
-                      ${dayObj.slots.length} / ${targetQuota} Músculos asignados
+                    <input type="text" value="${dayObj.title}" onchange="updateCustomDayTitle(${dIdx}, this.value, ${isM2})"
+                      class="input" style="max-width:420px; font-weight:800; color:var(--amber-light);" />
+                    <span class="badge ${dayObj.slots.length === effectiveQuota ? 'badge-emerald' : 'badge-amber'}">
+                      ${dayObj.slots.length} / ${effectiveQuota} Músculos asignados
                     </span>
                   </div>
 
-                  ${!isOneDay ? `
-                    <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px;" class="no-print">
-                      ${MUSCLE_GROUPS.map(m => {
-                        const active = selectedMuscles.includes(m);
-                        return `
-                          <button type="button" onclick="toggleDayMuscle(${dIdx}, '${m}')"
-                            class="btn btn-sm ${active ? 'btn-amber' : 'btn-dark'}">
-                            ${active ? "✓ " : "+ "}${m}
-                          </button>
-                        `;
-                      }).join("")}
-                    </div>
-                  ` : ""}
+                  <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px;" class="no-print">
+                    ${MUSCLE_GROUPS.map(m => {
+                      const active = selectedMuscles.includes(m);
+                      return `
+                        <button type="button" onclick="toggleDayMuscle(${dIdx}, '${m}', ${isM2})"
+                          class="btn btn-sm ${active ? 'btn-amber' : 'btn-dark'}">
+                          ${active ? "✓ " : "+ "}${m}
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
 
                   <div class="table-wrap">
                     <table>
@@ -3263,6 +3453,10 @@
                           const currentSetsVal = weekSetsMap[selWeek] !== undefined
                             ? weekSetsMap[selWeek]
                             : (Number(slot.sets) || (isOneDay ? (weekInMonth <= 2 ? 3 : 4) : 12));
+                          const weekMethodMap = slot.weeklyMethods || {};
+                          const currentMethodVal = weekMethodMap[selWeek] !== undefined ? weekMethodMap[selWeek] : slot.method;
+                          const weekNoteMap = slot.weeklyNotes || {};
+                          const currentNoteVal = weekNoteMap[selWeek] !== undefined ? weekNoteMap[selWeek] : (slot.note || "");
                           const logKey = `w${selWeek}_d${dIdx}_s${sIdx}`;
                           const logEntry = cp.logs[logKey] || {};
                           return `
@@ -3270,17 +3464,17 @@
                               <td><strong>${slot.muscle}</strong></td>
                               <td>
                                 <input type="number" min="1" max="30" value="${currentSetsVal}"
-                                  onchange="updateCustomSlotSetsForWeek(${dIdx}, ${sIdx}, ${selWeek}, this.value)"
+                                  onchange="updateCustomSlotSetsForWeek(${dIdx}, ${sIdx}, ${selWeek}, this.value, ${isM2})"
                                   class="input" style="padding:4px 6px; font-weight:800; border-color:rgba(250,204,21,0.5);" />
                               </td>
                               <td>
-                                <select onchange="updateCustomSlotField(${dIdx}, ${sIdx}, 'method', this.value)" class="select" style="padding:5px 7px;">
-                                  ${TRAINING_METHODS_CATALOG.map(mName => `<option value="${mName}" ${slot.method === mName ? "selected" : ""}>${mName}</option>`).join("")}
+                                <select onchange="updateCustomSlotFieldForWeek(${dIdx}, ${sIdx}, ${selWeek}, 'method', this.value, ${isM2})" class="select" style="padding:5px 7px;">
+                                  ${TRAINING_METHODS_CATALOG.map(mName => `<option value="${mName}" ${currentMethodVal === mName ? "selected" : ""}>${mName}</option>`).join("")}
                                 </select>
                               </td>
                               <td>
-                                <input type="text" placeholder="Ej: Con pesos bajos, pausa 45s..." value="${slot.note || ""}"
-                                  onchange="updateCustomSlotField(${dIdx}, ${sIdx}, 'note', this.value)"
+                                <input type="text" placeholder="Ej: Con pesos controlables bajos..." value="${currentNoteVal}"
+                                  onchange="updateCustomSlotField(${dIdx}, ${sIdx}, ${selWeek}, 'note', this.value, ${isM2})"
                                   class="input" style="padding:5px 8px;" />
                               </td>
                               <td style="text-align:center;">
@@ -3300,9 +3494,37 @@
       `;
     }
 
-    window.updateCustomSlotSetsForWeek = function(dayIdx, slotIdx, weekNum, val) {
+    window.applyGenderBaseRoutine = function(genderCode) {
       const st = getActiveStudent();
-      const slot = st.customPlan.days[dayIdx]?.slots[slotIdx];
+      st.customPlan = buildGenderBaseRoutinePlan(genderCode || st.sexo || "M");
+      saveDB();
+      renderAll();
+      showToast(genderCode === "F"
+        ? "✓ Rutina Base Mujer aplicada (10 músculos · Sem 1-4 FB / Sem 5-8 2 días)"
+        : "✓ Rutina Base Hombre aplicada (9 músculos sin glúteos · Sem 1-4 FB / Sem 5-8 2 días)");
+    };
+
+    window.setAllSlotsMethodForWeek = function(weekNum, methodName) {
+      const st = getActiveStudent();
+      ensureStudentCustomPlan(st);
+      const cp = st.customPlan;
+      const targetDays = weekNum >= 5 && Array.isArray(cp.month2Days) ? cp.month2Days : cp.days;
+      targetDays.forEach(d => {
+        d.slots.forEach(s => {
+          if (!s.weeklyMethods) s.weeklyMethods = {};
+          s.weeklyMethods[weekNum] = methodName;
+          s.method = methodName;
+        });
+      });
+      saveDB();
+      renderAll();
+      showToast(`✓ Semana ${weekNum} cambiada a ${methodName}`);
+    };
+
+    window.updateCustomSlotSetsForWeek = function(dayIdx, slotIdx, weekNum, val, isM2 = false) {
+      const st = getActiveStudent();
+      const targetDays = isM2 && Array.isArray(st.customPlan.month2Days) ? st.customPlan.month2Days : st.customPlan.days;
+      const slot = targetDays[dayIdx]?.slots[slotIdx];
       if (!slot) return;
       const parsed = Math.max(1, parseInt(val, 10) || 1);
       if (!slot.weeklySets) slot.weeklySets = {};
@@ -3312,10 +3534,30 @@
       showToast(`✓ Series Semana ${weekNum} actualizadas (${parsed})`);
     };
 
+    window.updateCustomSlotFieldForWeek = function(dayIdx, slotIdx, weekNum, field, val, isM2 = false) {
+      const st = getActiveStudent();
+      const targetDays = isM2 && Array.isArray(st.customPlan.month2Days) ? st.customPlan.month2Days : st.customPlan.days;
+      const slot = targetDays[dayIdx]?.slots[slotIdx];
+      if (!slot) return;
+      if (field === "method") {
+        if (!slot.weeklyMethods) slot.weeklyMethods = {};
+        slot.weeklyMethods[weekNum] = val;
+        slot.method = val;
+      } else if (field === "note") {
+        if (!slot.weeklyNotes) slot.weeklyNotes = {};
+        slot.weeklyNotes[weekNum] = val;
+        slot.note = val;
+      } else {
+        slot[field] = val;
+      }
+      saveDB();
+    };
+
     window.applyStandard4MonthPyramid = function(templateNum) {
       const st = getActiveStudent();
       ensureStudentCustomPlan(st);
       const cp = st.customPlan;
+      delete cp.month2Days;
       const planFreq = ["1", "2", "3", "4"].includes(String(st.plan?.freq)) ? String(st.plan.freq) : cp.freq;
 
       cp.freq = planFreq;
@@ -3329,7 +3571,7 @@
           "p1_f3", "p1_f3", "p1_f3", "p1_f3",
           "p1_f4", "p1_f4", "p1_f4", "p1_f4"
         ];
-        cp.days = buildDefaultCustomDays(planFreq).map(d => ({
+        cp.days = buildDefaultCustomDays(planFreq, st.sexo || 'M').map(d => ({
           ...d,
           slots: d.slots.map(s => ({
             ...s,
@@ -3352,7 +3594,7 @@
           "p2_f1", "p2_f1", "p2_f1", "p2_f1",
           "p2_f2", "p2_f2", "p2_f2", "p2_f2"
         ];
-        cp.days = buildDefaultCustomDays(planFreq).map(d => ({
+        cp.days = buildDefaultCustomDays(planFreq, st.sexo || 'M').map(d => ({
           ...d,
           slots: d.slots.map(s => ({
             ...s,
@@ -3414,7 +3656,8 @@
       lines.push(`\n━━━━━━━━━━━━━━━━━━━━━━`);
       lines.push(`🏋️ *ESTRUCTURA DE ENTRENAMIENTO POR DÍA:*`);
 
-      cp.days.forEach(d => {
+      const daysToReport = (cp.selectedWeek >= 5 && Array.isArray(cp.month2Days)) ? cp.month2Days : cp.days;
+      daysToReport.forEach(d => {
         lines.push(`\n📌 *${d.title.toUpperCase()}*`);
         d.slots.forEach(s => {
           const weekSetsMap = s.weeklySets || {};
@@ -3441,7 +3684,8 @@
       const st = getActiveStudent();
       ensureStudentCustomPlan(st);
       st.customPlan.freq = String(newFreq);
-      st.customPlan.days = buildDefaultCustomDays(newFreq);
+      delete st.customPlan.month2Days;
+      st.customPlan.days = buildDefaultCustomDays(newFreq, st.sexo || "M");
       saveDB();
       renderAll();
       showToast(`✓ Rutina configurada a ${newFreq} día(s) por semana`);
@@ -3450,7 +3694,7 @@
     window.changeCustomPlanDuration = function(weeks) {
       const st = getActiveStudent();
       ensureStudentCustomPlan(st);
-      const w = parseInt(weeks, 10) || 16;
+      const w = parseInt(weeks, 10) || 12;
       st.customPlan.durationWeeks = w;
       if (st.customPlan.selectedWeek > w) st.customPlan.selectedWeek = w;
       ensureStudentCustomPlan(st);
@@ -3475,19 +3719,20 @@
       showToast("✓ Fase semanal actualizada");
     };
 
-    window.updateCustomDayTitle = function(dayIdx, title) {
+    window.updateCustomDayTitle = function(dayIdx, title, isM2 = false) {
       const st = getActiveStudent();
-      st.customPlan.days[dayIdx].title = title;
+      const targetDays = isM2 && Array.isArray(st.customPlan.month2Days) ? st.customPlan.month2Days : st.customPlan.days;
+      if (targetDays[dayIdx]) targetDays[dayIdx].title = title;
       saveDB();
     };
 
-    window.toggleDayMuscle = function(dayIdx, muscle) {
+    window.toggleDayMuscle = function(dayIdx, muscle, isM2 = false) {
       const st = getActiveStudent();
       const cp = st.customPlan;
       const freq = String(cp.freq);
-      if (freq === "1") return;
-      const maxQuota = freq === "2" ? 4 : freq === "3" ? 3 : 2;
-      const day = cp.days[dayIdx];
+      const maxQuota = isM2 ? 5 : (freq === "1" ? 10 : freq === "2" ? 5 : freq === "3" ? 4 : 3);
+      const targetDays = isM2 && Array.isArray(cp.month2Days) ? cp.month2Days : cp.days;
+      const day = targetDays[dayIdx];
       const existingIdx = day.slots.findIndex(s => s.muscle === muscle);
 
       if (existingIdx >= 0) {
@@ -3498,10 +3743,11 @@
         day.slots.splice(existingIdx, 1);
       } else {
         if (day.slots.length >= maxQuota) {
-          showToast(`⚠️ Máximo ${maxQuota} músculos por día en rutina de ${freq} días`);
+          showToast(`⚠️ Máximo ${maxQuota} músculos por día`);
           return;
         }
-        day.slots.push({ muscle, sets: 12, method: "Series Planas", note: "" });
+        const defaultSets = (freq === "1" || isM2) ? 4 : 12;
+        day.slots.push({ muscle, sets: defaultSets, method: "Series Planas", note: "" });
       }
       saveDB();
       renderAll();
@@ -3541,13 +3787,16 @@
         `━━━━━━━━━━━━━━━━━━━━━━`
       ];
 
-      cp.days.forEach(d => {
+      const activeDaysForWeek = (selWeek >= 5 && Array.isArray(cp.month2Days)) ? cp.month2Days : cp.days;
+      activeDaysForWeek.forEach(d => {
         lines.push(`\n📌 *${d.title.toUpperCase()}*`);
         d.slots.forEach(s => {
           const sets = (s.weeklySets && s.weeklySets[selWeek] !== undefined)
             ? s.weeklySets[selWeek]
             : (Number(s.sets) || (isOneDay ? defaultOneDaySets : 12));
-          lines.push(`• *${s.muscle}:* ${sets} series (${s.method})${s.note ? ` — _${s.note}_` : ""}`);
+          const method = (s.weeklyMethods && s.weeklyMethods[selWeek] !== undefined) ? s.weeklyMethods[selWeek] : s.method;
+          const note = (s.weeklyNotes && s.weeklyNotes[selWeek] !== undefined) ? s.weeklyNotes[selWeek] : s.note;
+          lines.push(`• *${s.muscle}:* ${sets} series (${method})${note ? ` — _${note}_` : ""}`);
         });
       });
 
