@@ -140,7 +140,7 @@
       max-width: 1180px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
     }
     @media (max-width: 920px) {
@@ -275,6 +275,7 @@
       .agenda-days-grid { grid-template-columns: repeat(2, 1fr) !important; }
     }
 
+
     /* TABLES */
     .table-wrap {
       width: 100%;
@@ -341,19 +342,6 @@
       flex-wrap: wrap;
       gap: 3px;
     }
-    .chk-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-900);
-      color: var(--text-muted);
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
     .chk-btn.checked {
       background: var(--emerald);
       border-color: var(--emerald);
@@ -364,6 +352,11 @@
       height: 21px;
       border-radius: 6px;
       font-size: 11px;
+    }
+    .chk-btn.checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #04130d;
     }
 
     /* MODALS */
@@ -485,6 +478,7 @@
     }
     body.mobile-preview-mode .timer-inner { flex-direction: column; align-items: stretch; gap: 6px; }
     body.mobile-preview-mode .timer-inner > div:last-child { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+
   </style>
 </head>
 <body>
@@ -496,56 +490,80 @@
         <div class="brand-logo-wrap" title="Full Gym · Entrenamiento Personalizado">
           <svg viewBox="0 0 200 200" width="86" height="86" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Full Gym Entrenamiento Personalizado">
             <defs>
+              <!-- Filtro grunge para el borde blanco tipo sello -->
               <filter id="fgStampGrunge" x="-10%" y="-10%" width="120%" height="120%">
                 <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="7" result="noise"/>
                 <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
               </filter>
+              <!-- Arco superior para FULL GYM -->
               <path id="fgTopArc" d="M 30,100 A 70,70 0 1,1 170,100"/>
+              <!-- Arco inferior para ENTRENAMIENTO PERSONALIZADO -->
               <path id="fgBotArc" d="M 22,102 A 78,78 0 0,0 178,102"/>
+              <!-- Recorte del círculo central tricolor -->
               <clipPath id="fgCenterClip">
                 <circle cx="100" cy="100" r="54"/>
               </clipPath>
             </defs>
 
+            <!-- Fondo negro circular -->
             <circle cx="100" cy="100" r="99" fill="#000000"/>
+
+            <!-- Aro exterior blanco texturizado -->
             <circle cx="100" cy="100" r="90" fill="none" stroke="#ffffff" stroke-width="6.5" filter="url(#fgStampGrunge)"/>
+            <!-- Pequeñas muescas negras sobre el aro para replicar el desgaste del sello -->
             <circle cx="100" cy="100" r="90" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="2 19 4 27 1 15" opacity="0.75"/>
 
+            <!-- Texto superior: FULL GYM en tipografía serif gruesa -->
             <text fill="#ffffff" font-size="23" font-weight="900" letter-spacing="4.5" font-family="Georgia, 'Times New Roman', serif">
               <textPath href="#fgTopArc" startOffset="50%" text-anchor="middle">FULL GYM</textPath>
             </text>
 
+            <!-- Texto inferior: ENTRENAMIENTO PERSONALIZADO en blanco -->
             <text fill="#ffffff" font-size="10.8" font-weight="800" letter-spacing="1.45" font-family="Arial, Helvetica, sans-serif">
               <textPath href="#fgBotArc" startOffset="50%" text-anchor="middle">ENTRENAMIENTO PERSONALIZADO</textPath>
             </text>
 
+            <!-- Círculo central tricolor (Azul arriba, franja blanca diagonal, amarillo abajo) -->
             <g clip-path="url(#fgCenterClip)">
               <rect x="40" y="40" width="120" height="120" fill="#1e428a"/>
               <polygon points="40,122 160,86 160,160 40,160" fill="#ffffff"/>
               <polygon points="40,136 160,100 160,160 40,160" fill="#facc15"/>
             </g>
+            <!-- Borde blanco nítido del círculo central -->
             <circle cx="100" cy="100" r="54" fill="none" stroke="#ffffff" stroke-width="4.2"/>
 
+            <!-- SILUETA HOMBRE (Izquierda, mirando a la izquierda) -->
             <g fill="#000000" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Cabeza y perfil mirando a la izquierda -->
               <path d="M 88,63 C 96,63 101,69 101,77 C 101,85 96,91 89,92 L 89,97 L 78,97 L 78,91 C 74,90 73,87 74,84 L 71,82 L 74,78 C 74,69 80,63 88,63 Z"/>
+              <!-- Torso y espalda -->
               <path d="M 76,97 C 66,102 63,115 65,134 L 68,155 L 98,155 L 98,97 Z"/>
+              <!-- Brazo izquierdo flexionado sosteniendo mancuerna -->
               <path d="M 73,106 C 63,112 58,125 63,134 C 67,140 75,136 79,126 L 69,122 L 75,112"/>
             </g>
 
+            <!-- SILUETA MUJER (Derecha, mirando a la derecha, coleta, mano en cintura) -->
             <g fill="#000000" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Coleta hacia la izquierda -->
               <path d="M 98,71 C 89,73 86,84 83,93 C 89,92 94,87 97,81 Z"/>
+              <!-- Cabeza y perfil mirando a la derecha -->
               <path d="M 106,65 C 98,65 93,71 93,79 C 93,87 98,93 105,94 L 105,99 L 116,99 L 116,93 C 120,92 121,89 120,86 L 123,84 L 120,80 C 120,71 114,65 106,65 Z"/>
+              <!-- Torso femenino + brazo izquierdo en jarra (mano en la cintura) -->
               <path d="M 102,99 C 93,106 87,118 85,127 C 84,131 88,134 96,136 L 93,155 L 123,155 L 120,132 C 124,124 124,111 117,100 Z"/>
+              <!-- Triángulo interno del brazo en la cintura -->
               <polygon points="98,113 92,125 99,128" fill="#ffffff" stroke="none"/>
+              <!-- Brazo derecho flexionado sosteniendo mancuerna -->
               <path d="M 118,108 C 127,114 132,124 129,131 C 126,136 119,133 116,124 L 123,121 L 118,114"/>
             </g>
 
+            <!-- Mancuerna Izquierda (Hombre) -->
             <g>
               <circle cx="57" cy="119" r="13.5" fill="#000000" stroke="#ffffff" stroke-width="2.6"/>
               <circle cx="57" cy="119" r="9.2" fill="none" stroke="#ffffff" stroke-width="1.6"/>
               <circle cx="57" cy="119" r="3" fill="#ffffff"/>
             </g>
 
+            <!-- Mancuerna Derecha (Mujer) -->
             <g>
               <circle cx="131" cy="114" r="12" fill="#000000" stroke="#ffffff" stroke-width="2.6"/>
               <circle cx="131" cy="114" r="8" fill="none" stroke="#ffffff" stroke-width="1.6"/>
@@ -580,12 +598,13 @@
     </div>
   </header>
 
-  <!-- NAVIGATION BAR (3 CORE TABS) -->
+  <!-- NAVIGATION BAR (4 CORE TABS) -->
   <nav class="nav-bar no-print">
     <div class="nav-grid" id="navTabsContainer">
       <button class="nav-tab active" data-tab="ficha" onclick="switchTab('ficha')">1. Ficha / Medidas</button>
       <button class="nav-tab" data-tab="agenda" onclick="switchTab('agenda')">2. Agenda / Asistencia</button>
-      <button class="nav-tab" data-tab="rutinas" onclick="switchTab('rutinas')">3. Creador Rutinas</button>
+      <button class="nav-tab" data-tab="calc" onclick="switchTab('calc')">3. Calc. Cargas 40%</button>
+      <button class="nav-tab" data-tab="rutinas" onclick="switchTab('rutinas')">4. Creador Rutinas</button>
     </div>
   </nav>
 
@@ -966,24 +985,24 @@
     </div>
   </div>
 
-  <!-- MODAL: IMPORTAR ALUMNO Y EVALUACIONES DESDE PLANILLA EXCEL -->
+  <!-- MODAL: IMPORTAR ALUMNO Y ÚLTIMA EVALUACIÓN DESDE PLANILLA EXCEL (.XLS / .XLSX) -->
   <div id="excelImportModal" class="modal-backdrop hidden no-print">
     <div class="modal-panel" style="max-width:660px; border-color:var(--fg-blue-bright);">
       <div class="modal-header">
         <div>
           <span class="kicker">Sincronización Planilla · Full Gym</span>
-          <h3 style="margin:0; font-size:16px; font-weight:800;">Importar Evaluaciones y/o Asistencia (.xls / .xlsx)</h3>
+          <h3 style="margin:0; font-size:16px; font-weight:800;">Buscar Alumno en Planilla Excel (.xls / .xlsx)</h3>
         </div>
         <button onclick="closeExcelImportModal()" class="btn btn-dark btn-sm">✕</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:10px;">
         <div class="card-inner" style="border-color:rgba(59,130,246,0.5);">
           <label style="display:block; font-size:11.5px; font-weight:800; color:var(--amber-light); margin-bottom:5px;">
-            1. Selecciona tu(s) archivo(s) Excel (puedes elegir uno o ambos a la vez)
+            1. Selecciona tu archivo Excel (Ej: Evaluaciones - FULL GYM 2024 ROISVPF nov 2026.xls)
           </label>
-          <input type="file" id="excelFileInput" accept=".xls,.xlsx,.csv" multiple onchange="handleExcelFileUpload(event)" class="input" style="padding:6px;" />
+          <input type="file" id="excelFileInput" accept=".xls,.xlsx,.csv" onchange="handleExcelFileUpload(event)" class="input" style="padding:6px;" />
           <div id="excelLoadStatus" style="font-size:11px; color:var(--text-muted); margin-top:5px;">
-            Detecta automáticamente planillas de <strong>Evaluaciones</strong> (pliegues y perímetros) y planillas de <strong>Asistencia</strong> (Inicio de mes, Plan y Asistencias tomadas).
+            Lee todas las hojas/pestañas de alumnos y extrae automáticamente la última evaluación registrada.
           </div>
         </div>
 
@@ -1012,6 +1031,7 @@
     </div>
   </div>
 
+
   <!-- MODAL: CONEXIÓN BASE DE DATOS EN LA NUBE (SUPABASE GRATIS) -->
   <div id="cloudConfigModal" class="modal-backdrop hidden no-print">
     <div class="modal-panel" style="max-width:560px; border-color:var(--emerald);">
@@ -1029,8 +1049,8 @@
           <input type="text" id="sbUrlInput" placeholder="https://tu-proyecto.supabase.co" class="input" />
         </div>
         <div>
-          <label style="display:block; font-size:11px; font-weight:700; color:var(--amber-light); margin-bottom:3px;">Anon / Publishable Key (Supabase)</label>
-          <input type="text" id="sbKeyInput" placeholder="sb_publishable_..." class="input" />
+          <label style="display:block; font-size:11px; font-weight:700; color:var(--amber-light); margin-bottom:3px;">Anon Public Key (Supabase)</label>
+          <input type="text" id="sbKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="input" />
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; margin-top:4px;">
           <button type="button" onclick="disconnectSupabaseCloud()" class="btn btn-danger btn-sm">Desconectar</button>
@@ -1086,7 +1106,6 @@
       "Tríceps",
       "Cuádriceps",
       "Femoral",
-      "Glúteos",
       "Pantorrillas",
       "Abdomen"
     ];
@@ -1101,48 +1120,160 @@
       "Triseries"
     ];
 
+    const CALC_EXERCISES = [
+      { id: "c_pecho", muscle: "Pectoral", name: "Press banco plano con mancuernas / barra", def40: 30 },
+      { id: "c_espalda", muscle: "Espalda", name: "Jalón con polea alta agarre neutro", def40: 25 },
+      { id: "c_hombro", muscle: "Hombros", name: "Press militar / Press hombro con mancuernas", def40: 15 },
+      { id: "c_biceps", muscle: "Bíceps", name: "Curl de bíceps en polea baja / barra", def40: 12 },
+      { id: "c_triceps", muscle: "Tríceps", name: "Extensión de tríceps en polea alta", def40: 14 },
+      { id: "c_cuad", muscle: "Cuádriceps", name: "Prensa horizontal / Sentadilla", def40: 40 },
+      { id: "c_fem", muscle: "Femoral", name: "Curl femoral acostado en máquina", def40: 20 },
+      { id: "c_pant", muscle: "Pantorrillas", name: "Elevación de talones sentado / de pie", def40: 25 },
+      { id: "c_abs", muscle: "Abdomen", name: "Encogimientos abdominales con carga", def40: 5 },
+      { id: "c_pm", muscle: "Espalda / Femoral", name: "Peso muerto rumano / convencional", def40: 30 }
+    ];
+
     const PHASES_CATALOG = [
       {
         id: "p1_f1",
         name: "Pirámide I · Fase I: Adaptación Anatómica",
         freq: "2 a 3 días/sem",
         intensity: "40% → 45% → 55% → 60%",
-        rest: "30 seg (<120 lpm)"
+        rest: "30 seg (<120 lpm)",
+        days: [
+          {
+            title: "Programa Único Full Body (1 Ejercicio por Músculo · 9 Ejercicios)",
+            exercises: [
+              { id: "f1_1", muscle: "Pectoral", name: "Press banco plano con mancuernas", scheme: "S1:3x8 | S2:4x12 | S3:4x18 | S4:4x20", pct: "40-60%" },
+              { id: "f1_2", muscle: "Espalda", name: "Jalón con polea alta agarre neutro", scheme: "S1:3x8 | S2:4x12 | S3:4x18 | S4:4x20", pct: "40-60%" },
+              { id: "f1_3", muscle: "Hombros", name: "Press de hombro con mancuernas", scheme: "S1:3x8 | S2:4x12 | S3:4x18 | S4:4x20", pct: "40-60%" },
+              { id: "f1_4", muscle: "Bíceps", name: "Curl de bíceps en polea baja", scheme: "S1:3x8 | S2:4x12 | S3:4x18 | S4:4x20", pct: "40-60%" },
+              { id: "f1_5", muscle: "Tríceps", name: "Extensión de tríceps en polea alta", scheme: "S1:3x8 | S2:4x12 | S3:4x18 | S4:4x20", pct: "40-60%" },
+              { id: "f1_6", muscle: "Cuádriceps", name: "Prensa horizontal en máquina", scheme: "S1:3x8 | S2:4x12 | S3:4x18 | S4:4x20", pct: "40-60%" },
+              { id: "f1_7", muscle: "Femoral", name: "Curl femoral acostado en máquina", scheme: "S1:3x8 | S2:4x12 | S3:4x18 | S4:4x20", pct: "40-60%" },
+              { id: "f1_8", muscle: "Pantorrillas", name: "Elevación de gemelos sentado máquina", scheme: "S1:3x8 | S2:4x12 | S3:4x18 | S4:4x20", pct: "40-60%" },
+              { id: "f1_9", muscle: "Abdomen", name: "Encogimientos sobre pelota pilates", scheme: "S1:3x20 | S2:3x25 | S3:3x30 | S4:3x35", pct: "Corp." }
+            ]
+          }
+        ]
       },
       {
         id: "p1_f2",
         name: "Pirámide I · Fase II: Desarrollo Base",
         freq: "3 días/sem (A-B-A)",
         intensity: "Básicos 60-70% | Comp. 40% → Límite",
-        rest: "Básicos 1-2 min | Comp. 30-60s"
+        rest: "Básicos 1-2 min | Comp. 30-60s",
+        days: [
+          {
+            title: "Día A: Tren Superior (2 Ejercicios por Músculo)",
+            exercises: [
+              { id: "f2_1", muscle: "Pectoral (Bás)", name: "Press banco plano con mancuernas / barra", scheme: "S1:20-15-12-10 | S4:4x10", pct: "60-70%" },
+              { id: "f2_2", muscle: "Pectoral (Comp)", name: "Press de banca inclinado con barra", scheme: "S1:3x12 (40%) | S2-4: 20-15-12-10", pct: "40%-Lím" },
+              { id: "f2_3", muscle: "Espalda (Bás)", name: "Jalón con polea alta agarre neutro", scheme: "4x (20-15-12-10)", pct: "60-70%" },
+              { id: "f2_4", muscle: "Espalda (Comp)", name: "Remo sentado con polea horizontal", scheme: "S1:3x12 (40%) | S2-4: 20-15-12-10", pct: "40%-Lím" },
+              { id: "f2_5", muscle: "Hombros (Bás)", name: "Press de hombro con mancuernas", scheme: "S1:4x20 | S4:4x10", pct: "60-70%" },
+              { id: "f2_6", muscle: "Hombros (Comp)", name: "Elevación lateral con mancuernas", scheme: "S1:3x12 (40%) | S2-4: 20-15-12-10", pct: "40%-Lím" },
+              { id: "f2_7", muscle: "Bíceps", name: "Curl polea baja + Curl alterno mancuernas", scheme: "4x (30-20-15-12) / 20-15-12-10", pct: "40%-Lím" },
+              { id: "f2_8", muscle: "Tríceps", name: "Extensión polea alta + Copa mancuerna", scheme: "4x (30-25-20-12) / 30-20-15-12", pct: "40%-Lím" }
+            ]
+          },
+          {
+            title: "Día B: Tren Inferior y Core (2 Ejercicios por Músculo)",
+            exercises: [
+              { id: "f2_9", muscle: "Cuádriceps (Bás)", name: "Sentadilla libre / con mancuerna", scheme: "S1:3x8 (40%) | S2-4: 4x10", pct: "60-70%" },
+              { id: "f2_10", muscle: "Cuádriceps (Comp)", name: "Prensa horizontal en máquina", scheme: "4x (30-25-20-12)", pct: "Límite" },
+              { id: "f2_11", muscle: "Femoral", name: "Curl femoral máquina + Peso muerto femoral", scheme: "4x (30-20-15-12) / 20-15-12-12", pct: "40%-Lím" },
+              { id: "f2_12", muscle: "Pantorrillas", name: "Gemelos sentado + Elevación mancuernas", scheme: "4x (20-15-12-10) / 50-30-25-20", pct: "40%-Lím" },
+              { id: "f2_13", muscle: "Abdomen", name: "Crunch fitball + Contracción con peso", scheme: "3x35-50 / 3x20-35", pct: "Corp." }
+            ]
+          }
+        ]
       },
       {
         id: "p1_f3",
         name: "Pirámide I · Fase III: Hipertrofia Estructural",
         freq: "3 a 4 días/sem",
         intensity: "Básicos 70-80% | Comp. 40-80%",
-        rest: "Básicos 2-3 min | Comp. 30-90s"
+        rest: "Básicos 2-3 min | Comp. 30-90s",
+        days: [
+          {
+            title: "Día 1: Pectoral, Espalda y Press Hombro (3 Ejercicios/Músculo)",
+            exercises: [
+              { id: "f3_1", muscle: "Pectoral", name: "Press plano + Inclinado + Pullover mancuerna", scheme: "Bás: 4x12-8 | Comp: 20-15-12-8", pct: "70-80%" },
+              { id: "f3_2", muscle: "Espalda", name: "Peso muerto rumano + Jalón neutro + Remo sentado", scheme: "Bás: 4x8 | Comp: 20-15-12-8", pct: "70-80%" },
+              { id: "f3_3", muscle: "Hombros", name: "Press militar + Elevaciones laterales + Pájaros", scheme: "Bás: 4x12-8 | Comp: 20-15-12-10", pct: "70-80%" }
+            ]
+          },
+          {
+            title: "Día 2: Brazos, Piernas y Core (3 Ejercicios/Músculo)",
+            exercises: [
+              { id: "f3_4", muscle: "Bíceps", name: "Curl polea + Curl mancuernas + Curl martillo", scheme: "4x (30-20-12-8) / 3x12", pct: "40-80%" },
+              { id: "f3_5", muscle: "Tríceps", name: "Polea alta + Copa sentado + Patada mancuerna", scheme: "4x (30-25-20-12) / 20-15-12-12", pct: "40-80%" },
+              { id: "f3_6", muscle: "Cuádriceps", name: "Sentadilla + Prensa horizontal + Hack squat", scheme: "Bás: 4x8 | Comp: 30-25-20-12", pct: "70-80%" },
+              { id: "f3_7", muscle: "Femoral / Pant.", name: "Curl femoral + PM 1 pierna + 3 ej. Gemelos", scheme: "4x (30-20-15-12) / 4x50", pct: "40-80%" },
+              { id: "f3_8", muscle: "Abdomen", name: "Crunch fitball + Contracción peso + Roll out fitball", scheme: "3x (20 a 50 reps)", pct: "Corp." }
+            ]
+          }
+        ]
       },
       {
         id: "p1_f4",
         name: "Pirámide I · Fase IV: Intensificación y Fuerza Máxima",
         freq: "4 a 5 días/sem",
         intensity: "Básicos 80% → 110% | Comp. 40-80%",
-        rest: "Básicos 3-5 min | Comp. 30-90s"
+        rest: "Básicos 3-5 min | Comp. 30-90s",
+        days: [
+          {
+            title: "Bloque Fuerza Máxima y 4° Ejercicio por Grupo Muscular",
+            exercises: [
+              { id: "f4_1", muscle: "Pectoral (4 ej)", name: "Press plano (80-110%) + Inclinado + Pullover + Aperturas", scheme: "Bás: 8-6-4-2 → 4-2-1-1", pct: "80-110%" },
+              { id: "f4_2", muscle: "Espalda (4 ej)", name: "Peso muerto (80-110%) + Jalón + Remo polea + Remo barra T", scheme: "Bás: 8-6-4-2 → 4-2-1-1", pct: "80-110%" },
+              { id: "f4_3", muscle: "Hombros (4 ej)", name: "Press militar (80-110%) + Laterales + Pájaros + Press sentado", scheme: "Bás: 8-6-4-2 → 4-2-1-1", pct: "80-110%" },
+              { id: "f4_4", muscle: "Brazos (4 ej)", name: "Curl Scott + Polea + Manc. + Martillo | Fondos + Polea + Copa + Patada", scheme: "3-4x (20-15-12)", pct: "40-80%" },
+              { id: "f4_5", muscle: "Piernas (4 ej)", name: "Sentadilla (80-110%) + Prensa + Hack + Zancada KB | 4 ej. Femoral", scheme: "Bás: 8-6-4-2 → 4-2-1-1", pct: "80-110%" },
+              { id: "f4_6", muscle: "Abdomen (4 ej)", name: "Crunch fitball + Con peso + Roll out + Press Pallof banda", scheme: "3x (20 a 50 reps)", pct: "Corp." }
+            ]
+          }
+        ]
       },
       {
         id: "p2_f1",
         name: "Pirámide II · Fase I: Superseries Densidad A",
         freq: "3 a 4 días/sem",
         intensity: "40% → 45% → 50% → 55%",
-        rest: "60-90 seg post-superserie (<120 lpm)"
+        rest: "60-90 seg post-superserie (<120 lpm)",
+        days: [
+          {
+            title: "Superseries Tren Inferior, Torso y Core (Sin pausa entre Ej. A y B)",
+            exercises: [
+              { id: "p2_1", muscle: "SS1 Piernas", name: "Extensión de cuádriceps + Curl femoral", scheme: "S1-2: 3x(30-20-12+12) | S3-4: 4x(50-30-20+15)", pct: "40-55%" },
+              { id: "p2_2", muscle: "SS2 Piernas", name: "Sentadilla con barra + Peso muerto", scheme: "S1-2: 3x(20-12-8+8) | S3-4: 4x(20-12-8-6+12)", pct: "40-55%" },
+              { id: "p2_3", muscle: "SS3 Piernas", name: "Zancada lateral + Prensa inclinada", scheme: "S1-2: 3x(20-15-12) | S3-4: 4x(20-15-12-8+8)", pct: "40-55%" },
+              { id: "p2_4", muscle: "SS4 Brazos", name: "Curl bíceps polea + Extensión tríceps polea", scheme: "3x (20-15-12+12)", pct: "40-55%" },
+              { id: "p2_5", muscle: "SS5 Torso", name: "Dominadas asistidas + Elevación lateral 90°", scheme: "3x (20-12-8+8)", pct: "40-55%" },
+              { id: "p2_6", muscle: "SS6 Core", name: "Encogimientos abdominales + Roll out fitball", scheme: "3x 30 reps c/u", pct: "Corp." }
+            ]
+          }
+        ]
       },
       {
         id: "p2_f2",
         name: "Pirámide II · Fase II: Superseries Consolidación B",
         freq: "4 días/sem",
         intensity: "50% → 60% → 65% → 75%",
-        rest: "60 seg post-superserie (<120 lpm)"
+        rest: "60 seg post-superserie (<120 lpm)",
+        days: [
+          {
+            title: "Consolidación Final Macrociclo (Empuje, Tracción y Cadena Posterior)",
+            exercises: [
+              { id: "p2b_1", muscle: "SS Empuje", name: "Press banca inclinada + Press frontal hombro", scheme: "4x (20-15-12-8+8)", pct: "50-75%" },
+              { id: "p2b_2", muscle: "SS Tracción", name: "Pullover polea de pie + Remo con barra de pie", scheme: "4x (20-15-12-8+8)", pct: "50-75%" },
+              { id: "p2b_3", muscle: "SS Brazos", name: "Curl bíceps con barra + Fondos en paralelas", scheme: "3x (20-15-12+12)", pct: "50-75%" },
+              { id: "p2b_4", muscle: "SS Gemelos", name: "Extensión gemelos sentado + Talones de pie máq.", scheme: "5x 50 reps c/u", pct: "50-75%" },
+              { id: "p2b_5", muscle: "SS Estab.", name: "Flexión brazos en fitball + Jalón banda elástica", scheme: "3x (20-12-8+8)", pct: "50-75%" }
+            ]
+          }
+        ]
       }
     ];
 
@@ -1231,172 +1362,32 @@
       });
     }
 
-    const MALE_9_MUSCLES = [
-      "Pectoral", "Espalda", "Hombros", "Bíceps", "Tríceps",
-      "Cuádriceps", "Femoral", "Pantorrillas", "Abdomen"
-    ];
-
-    function buildGenderBaseRoutinePlan(sexo = "M") {
-      const isFemale = String(sexo).toUpperCase() === "F";
-      const week1To4Muscles = isFemale ? [...MUSCLE_GROUPS] : [...MALE_9_MUSCLES];
-
-      const month1Days = [
-        {
-          title: isFemale
-            ? "Programa Base Mujer · Full Body (10 Músculos)"
-            : "Programa Base Hombre · Full Body (9 Músculos · Sin Glúteos)",
-          slots: week1To4Muscles.map(m => ({
-            muscle: m,
-            sets: 3,
-            method: "Series Planas",
-            weeklySets: { 1: 3, 2: 4, 3: 4, 4: 4 },
-            weeklyMethods: {
-              1: "Series Planas",
-              2: "Series Planas",
-              3: "Piramidales",
-              4: "Piramidales"
-            },
-            weeklyNotes: {
-              1: "Con pesos controlables bajos (3 series planas)",
-              2: "Con pesos básicos (4 series planas)",
-              3: "Piramidales con 2 pesos (4 series)",
-              4: "Piramidales con 2 pesos (4 series)"
-            },
-            note: "Con pesos controlables bajos (3 series planas)"
-          }))
-        }
-      ];
-
-      const month2Days = isFemale
-        ? [
-            {
-              title: "Día 1 · Tren Superior (5 Músculos)",
-              slots: ["Pectoral", "Espalda", "Hombros", "Bíceps", "Tríceps"].map(m => ({
-                muscle: m,
-                sets: 4,
-                method: "Series Planas",
-                weeklySets: { 5: 4, 6: 4, 7: 4, 8: 4 },
-                weeklyMethods: { 5: "Series Planas", 6: "Series Planas", 7: "Piramidales", 8: "Piramidales" },
-                weeklyNotes: {
-                  5: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)",
-                  6: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)",
-                  7: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)",
-                  8: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)"
-                },
-                note: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)"
-              }))
-            },
-            {
-              title: "Día 2 · Tren Inferior y Core (5 Músculos · Incluye Glúteos)",
-              slots: ["Cuádriceps", "Femoral", "Glúteos", "Pantorrillas", "Abdomen"].map(m => ({
-                muscle: m,
-                sets: 4,
-                method: "Series Planas",
-                weeklySets: { 5: 4, 6: 4, 7: 4, 8: 4 },
-                weeklyMethods: { 5: "Series Planas", 6: "Series Planas", 7: "Piramidales", 8: "Piramidales" },
-                weeklyNotes: {
-                  5: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)",
-                  6: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)",
-                  7: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)",
-                  8: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)"
-                },
-                note: "Mes 2 · División 2 días (cambiar entre Planas o Piramidales)"
-              }))
-            }
-          ]
-        : [
-            {
-              title: "Día 1 · Tren Superior Principal (4 Músculos)",
-              slots: ["Pectoral", "Espalda", "Hombros", "Bíceps"].map(m => ({
-                muscle: m,
-                sets: 4,
-                method: "Series Planas",
-                weeklySets: { 5: 4, 6: 4, 7: 4, 8: 4 },
-                weeklyMethods: { 5: "Series Planas", 6: "Series Planas", 7: "Piramidales", 8: "Piramidales" },
-                weeklyNotes: {
-                  5: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)",
-                  6: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)",
-                  7: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)",
-                  8: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)"
-                },
-                note: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)"
-              }))
-            },
-            {
-              title: "Día 2 · Tren Inferior, Tríceps y Abdomen (5 Músculos)",
-              slots: ["Tríceps", "Cuádriceps", "Femoral", "Pantorrillas", "Abdomen"].map(m => ({
-                muscle: m,
-                sets: 4,
-                method: "Series Planas",
-                weeklySets: { 5: 4, 6: 4, 7: 4, 8: 4 },
-                weeklyMethods: { 5: "Series Planas", 6: "Series Planas", 7: "Piramidales", 8: "Piramidales" },
-                weeklyNotes: {
-                  5: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)",
-                  6: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)",
-                  7: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)",
-                  8: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)"
-                },
-                note: "Mes 2 · División 4 y 5 músculos (Series Planas o Piramidales)"
-              }))
-            }
-          ];
-
-      return {
-        freq: "1",
-        durationWeeks: 8,
-        selectedWeek: 1,
-        templateTag: isFemale ? "base_mujer_10" : "base_hombre_9",
-        weeklyPhases: [
-          "p1_f1", "p1_f1", "p1_f1", "p1_f1",
-          "p1_f2", "p1_f2", "p1_f2", "p1_f2"
-        ],
-        days: month1Days,
-        month2Days: month2Days,
-        logs: {}
-      };
-    }
-
-    function buildDefaultCustomDays(freq, sexo = "M") {
+    function buildDefaultCustomDays(freq) {
       const f = String(freq);
-      const isFemale = String(sexo).toUpperCase() === "F";
       if (f === "1") {
-        const list = isFemale ? MUSCLE_GROUPS : MALE_9_MUSCLES;
         return [
           {
-            title: isFemale
-              ? "Día 1 · Full Body Completo (10 Grupos Musculares)"
-              : "Día 1 · Full Body Completo (9 Grupos Musculares · Sin Glúteos)",
-            slots: list.map(m => ({
+            title: "Día 1 · Full Body Completo (9 Grupos Musculares)",
+            slots: MUSCLE_GROUPS.map(m => ({
               muscle: m,
               sets: 3,
               method: "Series Planas",
-              note: "Con pesos controlables bajos"
+              note: ""
             }))
           }
         ];
       }
       if (f === "2") {
-        return isFemale
-          ? [
-              {
-                title: "Día 1 · Tren Superior (5 Músculos)",
-                slots: ["Pectoral", "Espalda", "Hombros", "Bíceps", "Tríceps"].map(m => ({ muscle: m, sets: 4, method: "Series Planas", note: "" }))
-              },
-              {
-                title: "Día 2 · Tren Inferior y Core (5 Músculos)",
-                slots: ["Cuádriceps", "Femoral", "Glúteos", "Pantorrillas", "Abdomen"].map(m => ({ muscle: m, sets: 4, method: "Series Planas", note: "" }))
-              }
-            ]
-          : [
-              {
-                title: "Día 1 · Tren Superior (4 Músculos)",
-                slots: ["Pectoral", "Espalda", "Hombros", "Bíceps"].map(m => ({ muscle: m, sets: 4, method: "Series Planas", note: "" }))
-              },
-              {
-                title: "Día 2 · Tren Inferior, Tríceps y Core (5 Músculos)",
-                slots: ["Tríceps", "Cuádriceps", "Femoral", "Pantorrillas", "Abdomen"].map(m => ({ muscle: m, sets: 4, method: "Series Planas", note: "" }))
-              }
-            ];
+        return [
+          {
+            title: "Día 1 · Tren Superior (4 Músculos)",
+            slots: ["Pectoral", "Espalda", "Hombros", "Bíceps"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
+          },
+          {
+            title: "Día 2 · Tren Inferior y Brazos/Core (4 Músculos)",
+            slots: ["Cuádriceps", "Femoral", "Tríceps", "Abdomen"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
+          }
+        ];
       }
       if (f === "4") {
         return [
@@ -1409,12 +1400,12 @@
             slots: ["Espalda", "Bíceps"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
           },
           {
-            title: "Día 3 · Cuádriceps, Glúteos y Pantorrillas (3 Músculos)",
-            slots: ["Cuádriceps", "Glúteos", "Pantorrillas"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
+            title: "Día 3 · Cuádriceps y Pantorrillas (2 Músculos)",
+            slots: ["Cuádriceps", "Pantorrillas"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
           },
           {
-            title: "Día 4 · Hombros, Femoral y Abdomen (3 Músculos)",
-            slots: ["Hombros", "Femoral", "Abdomen"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
+            title: "Día 4 · Hombros y Femoral (2 Músculos)",
+            slots: ["Hombros", "Femoral"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
           }
         ];
       }
@@ -1428,20 +1419,28 @@
           slots: ["Espalda", "Bíceps", "Abdomen"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
         },
         {
-          title: "Día 3 · Tren Inferior Completo (4 Músculos)",
-          slots: ["Cuádriceps", "Femoral", "Glúteos", "Pantorrillas"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
+          title: "Día 3 · Tren Inferior Completo (3 Músculos)",
+          slots: ["Cuádriceps", "Femoral", "Pantorrillas"].map(m => ({ muscle: m, sets: 12, method: "Series Planas", note: "" }))
         }
       ];
     }
 
     function ensureStudentCustomPlan(st) {
       if (!st.customPlan || !Array.isArray(st.customPlan.days)) {
-        st.customPlan = buildGenderBaseRoutinePlan(st.sexo || "M");
+        const f = ["1", "2", "3", "4"].includes(String(st.plan?.freq)) ? String(st.plan.freq) : "3";
+        st.customPlan = {
+          freq: f,
+          durationWeeks: 12,
+          selectedWeek: 1,
+          weeklyPhases: Array.from({ length: 12 }, (_, i) => (i < 4 ? "p1_f1" : i < 8 ? "p1_f2" : "p1_f3")),
+          days: buildDefaultCustomDays(f),
+          logs: {}
+        };
       }
-      const dur = Number(st.customPlan.durationWeeks) || 8;
+      const dur = Number(st.customPlan.durationWeeks) || 12;
       if (!Array.isArray(st.customPlan.weeklyPhases)) st.customPlan.weeklyPhases = [];
       while (st.customPlan.weeklyPhases.length < dur) {
-        st.customPlan.weeklyPhases.push(st.customPlan.weeklyPhases.length < 4 ? "p1_f1" : "p1_f2");
+        st.customPlan.weeklyPhases.push("p1_f1");
       }
       if (!st.customPlan.logs) st.customPlan.logs = {};
     }
@@ -1487,8 +1486,9 @@
           extraClasses: 0
         },
         completedWeeks: {},
-        manualCompletedWeeks: {},
+        base40Loads: {},
         routineLogs: {},
+        mealChecks: {},
         evaluations: [
           {
             id: "ev_init_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
@@ -1504,7 +1504,7 @@
           }
         ]
       };
-      st.customPlan = buildGenderBaseRoutinePlan(sexo);
+      ensureStudentCustomPlan(st);
       return st;
     }
 
@@ -1522,8 +1522,6 @@
           if (n < count) {
             st.completedWeeks[`m${m}_w${w}_d1`] = true;
             st.completedWeeks[`m${m}_w${w}_d2`] = true;
-            st.manualCompletedWeeks[`m${m}_w${w}_d1`] = true;
-            st.manualCompletedWeeks[`m${m}_w${w}_d2`] = true;
             n++;
           }
         }
@@ -1545,8 +1543,8 @@
           freq: "2",
           startOffset: -6,
           doneWeeks: 1,
-          activeWeek: 1,
-          antecedentes: "Mes 1 (Sem 1) · Rutina Base Mujer (10 músculos con Glúteos).",
+          activeWeek: 2,
+          antecedentes: "Mes 1 (Sem 2) · Pirámide I Fase I. Inicio acondicionamiento general.",
           evals: [
             { dateOffset: -6, label: "Evaluación Inicial (Mes 1)", peso: 64.5, cintura: 76.0, cadera: 99.0, biceps: 11.0, triceps: 18.0, subescapular: 17.5, suprailiaco: 21.0 }
           ]
@@ -1562,12 +1560,12 @@
           objetivo: "Déficit",
           fcReposo: 70,
           freq: "3",
-          startOffset: -25,
+          startOffset: -18,
           doneWeeks: 3,
-          activeWeek: 1,
-          antecedentes: "Mes 1 · Rutina Base Hombre (9 músculos sin glúteos).",
+          activeWeek: 4,
+          antecedentes: "Mes 1 (Sem 4) · Cerrando Fase I Adaptación al 60%.",
           evals: [
-            { dateOffset: -25, label: "Evaluación Inicial (Día 1)", peso: 85.2, cintura: 92.0, cadera: 102.0, biceps: 9.5, triceps: 16.0, subescapular: 21.0, suprailiaco: 25.0 },
+            { dateOffset: -22, label: "Evaluación Inicial (Día 1)", peso: 85.2, cintura: 92.0, cadera: 102.0, biceps: 9.5, triceps: 16.0, subescapular: 21.0, suprailiaco: 25.0 },
             { dateOffset: -1, label: "Control Cierre Mes 1", peso: 84.0, cintura: 90.2, cadera: 101.0, biceps: 9.0, triceps: 15.0, subescapular: 19.5, suprailiaco: 23.0 }
           ]
         },
@@ -1584,11 +1582,157 @@
           freq: "3",
           startOffset: -10,
           doneWeeks: 5,
-          activeWeek: 5,
-          antecedentes: "Mes 2 (Sem 5) · División 2 días (5 músculos + 5 músculos con Glúteos).",
+          activeWeek: 6,
+          antecedentes: "Mes 2 (Sem 6) · Pirámide I Fase II (2 ejercicios por músculo).",
           evals: [
             { dateOffset: -38, label: "Evaluación Inicial (Mes 1)", peso: 62.4, cintura: 73.5, cadera: 96.5, biceps: 10.0, triceps: 16.5, subescapular: 15.0, suprailiaco: 18.5 },
             { dateOffset: -8, label: "Control Inicio Mes 2", peso: 61.0, cintura: 71.8, cadera: 95.5, biceps: 9.0, triceps: 15.0, subescapular: 13.8, suprailiaco: 16.5 }
+          ]
+        },
+        {
+          nombre: "Sebastián Paredes Díaz",
+          phone: "56981234504",
+          trainerId: "tr_rodrigo_vargas",
+          sexo: "M",
+          edad: 24,
+          estatura: 1.74,
+          peso: 70.8,
+          objetivo: "Volumen",
+          fcReposo: 64,
+          freq: "3",
+          startOffset: -24,
+          doneWeeks: 7,
+          activeWeek: 8,
+          antecedentes: "Mes 2 (Sem 8) · Fase II Desarrollo Base en superávit limpio.",
+          evals: [
+            { dateOffset: -52, label: "Evaluación Inicial (Mes 1)", peso: 68.5, cintura: 77.0, cadera: 93.0, biceps: 5.5, triceps: 9.0, subescapular: 11.0, suprailiaco: 12.5 },
+            { dateOffset: -5, label: "Control Mes 2", peso: 70.8, cintura: 78.0, cadera: 94.5, biceps: 5.8, triceps: 9.5, subescapular: 11.5, suprailiaco: 13.0 }
+          ]
+        },
+        {
+          nombre: "Fernanda Castro Araya",
+          phone: "56981234505",
+          trainerId: "tr_leydi_leiva",
+          sexo: "F",
+          edad: 33,
+          estatura: 1.62,
+          peso: 66.2,
+          objetivo: "Déficit",
+          fcReposo: 68,
+          freq: "4",
+          startOffset: -14,
+          doneWeeks: 9,
+          activeWeek: 10,
+          antecedentes: "Mes 3 (Sem 10) · Pirámide I Fase III Hipertrofia (3 ejercicios/músculo).",
+          evals: [
+            { dateOffset: -68, label: "Evaluación Inicial (Mes 1)", peso: 69.5, cintura: 80.5, cadera: 103.0, biceps: 12.5, triceps: 20.0, subescapular: 19.0, suprailiaco: 23.0 },
+            { dateOffset: -36, label: "Control Mes 2", peso: 67.8, cintura: 78.0, cadera: 101.0, biceps: 11.2, triceps: 18.2, subescapular: 17.2, suprailiaco: 20.5 },
+            { dateOffset: -6, label: "Control Mes 3", peso: 66.2, cintura: 76.0, cadera: 99.5, biceps: 10.2, triceps: 16.8, subescapular: 15.8, suprailiaco: 18.5 }
+          ]
+        },
+        {
+          nombre: "Diego Fuentes Alarcón",
+          phone: "56981234506",
+          trainerId: "tr_felipe_ulloa",
+          sexo: "M",
+          edad: 27,
+          estatura: 1.80,
+          peso: 79.5,
+          objetivo: "Volumen",
+          fcReposo: 62,
+          freq: "4",
+          startOffset: -25,
+          doneWeeks: 11,
+          activeWeek: 12,
+          antecedentes: "Mes 3 (Sem 12) · Cierre de Hipertrofia al 80% antes de Fuerza Máxima.",
+          evals: [
+            { dateOffset: -82, label: "Evaluación Inicial (Mes 1)", peso: 76.0, cintura: 81.0, cadera: 96.0, biceps: 6.5, triceps: 11.0, subescapular: 13.5, suprailiaco: 15.0 },
+            { dateOffset: -42, label: "Control Mes 2", peso: 77.8, cintura: 81.5, cadera: 97.2, biceps: 6.5, triceps: 11.0, subescapular: 13.5, suprailiaco: 15.2 },
+            { dateOffset: -4, label: "Control Cierre Mes 3", peso: 79.5, cintura: 81.8, cadera: 98.5, biceps: 6.3, triceps: 10.8, subescapular: 13.2, suprailiaco: 14.8 }
+          ]
+        },
+        {
+          nombre: "Constanza Herrera Pinto",
+          phone: "56981234507",
+          trainerId: "tr_rodrigo_vargas",
+          sexo: "F",
+          edad: 30,
+          estatura: 1.69,
+          peso: 63.4,
+          objetivo: "Salud",
+          fcReposo: 63,
+          freq: "4",
+          startOffset: -12,
+          doneWeeks: 13,
+          activeWeek: 14,
+          antecedentes: "Mes 4 (Sem 14) · Pirámide I Fase IV Intensificación (80% a 100%).",
+          evals: [
+            { dateOffset: -95, label: "Evaluación Inicial (Mes 1)", peso: 65.0, cintura: 75.0, cadera: 98.0, biceps: 10.5, triceps: 17.0, subescapular: 16.0, suprailiaco: 19.0 },
+            { dateOffset: -48, label: "Control Mes 2-3", peso: 64.0, cintura: 73.0, cadera: 97.0, biceps: 9.2, triceps: 15.0, subescapular: 14.0, suprailiaco: 16.5 },
+            { dateOffset: -5, label: "Control Mes 4", peso: 63.4, cintura: 71.5, cadera: 96.5, biceps: 8.5, triceps: 13.8, subescapular: 13.0, suprailiaco: 15.0 }
+          ]
+        },
+        {
+          nombre: "Ignacio Valenzuela Mora",
+          phone: "56981234508",
+          trainerId: "tr_felipe_ulloa",
+          sexo: "M",
+          edad: 35,
+          estatura: 1.76,
+          peso: 81.2,
+          objetivo: "Déficit",
+          fcReposo: 65,
+          freq: "4",
+          startOffset: -26,
+          doneWeeks: 15,
+          activeWeek: 16,
+          antecedentes: "Mes 4 (Sem 16) · Récord asistido 110% en básicos; listo para Pirámide II.",
+          evals: [
+            { dateOffset: -110, label: "Evaluación Inicial (Mes 1)", peso: 86.5, cintura: 94.0, cadera: 103.0, biceps: 10.0, triceps: 16.5, subescapular: 22.0, suprailiaco: 26.0 },
+            { dateOffset: -55, label: "Control Mes 3", peso: 83.4, cintura: 89.5, cadera: 100.5, biceps: 8.5, triceps: 14.2, subescapular: 18.5, suprailiaco: 21.5 },
+            { dateOffset: -3, label: "Control Cierre Mes 4", peso: 81.2, cintura: 86.5, cadera: 99.0, biceps: 7.8, triceps: 12.8, subescapular: 16.5, suprailiaco: 19.0 }
+          ]
+        },
+        {
+          nombre: "Javiera Tapia Guzmán",
+          phone: "56981234509",
+          trainerId: "tr_leydi_leiva",
+          sexo: "F",
+          edad: 25,
+          estatura: 1.65,
+          peso: 58.6,
+          objetivo: "Déficit",
+          fcReposo: 60,
+          freq: "3",
+          startOffset: -15,
+          doneWeeks: 18,
+          activeWeek: 19,
+          antecedentes: "Mes 5 (Sem 19) · Pirámide II Fase I Superseries de densidad metabólica.",
+          evals: [
+            { dateOffset: -130, label: "Evaluación Inicial (Mes 1)", peso: 63.0, cintura: 75.5, cadera: 98.5, biceps: 11.0, triceps: 18.5, subescapular: 17.0, suprailiaco: 20.5 },
+            { dateOffset: -65, label: "Control Mes 3", peso: 60.5, cintura: 72.0, cadera: 96.5, biceps: 9.2, triceps: 15.2, subescapular: 14.2, suprailiaco: 17.0 },
+            { dateOffset: -7, label: "Control Mes 5", peso: 58.6, cintura: 69.5, cadera: 95.0, biceps: 8.0, triceps: 13.0, subescapular: 12.2, suprailiaco: 14.5 }
+          ]
+        },
+        {
+          nombre: "Cristóbal Navarro Ortiz",
+          phone: "56981234510",
+          trainerId: "tr_rodrigo_vargas",
+          sexo: "M",
+          edad: 32,
+          estatura: 1.79,
+          peso: 78.4,
+          objetivo: "Salud",
+          fcReposo: 58,
+          freq: "4",
+          startOffset: -20,
+          doneWeeks: 22,
+          activeWeek: 23,
+          antecedentes: "Mes 6 (Sem 23) · Pirámide II Fase II Consolidación Final del macrociclo.",
+          evals: [
+            { dateOffset: -160, label: "Evaluación Inicial (Mes 1)", peso: 82.0, cintura: 89.0, cadera: 100.0, biceps: 8.5, triceps: 14.5, subescapular: 18.0, suprailiaco: 21.5 },
+            { dateOffset: -85, label: "Control Mes 3", peso: 79.8, cintura: 84.5, cadera: 98.5, biceps: 7.0, triceps: 12.0, subescapular: 14.8, suprailiaco: 17.5 },
+            { dateOffset: -5, label: "Control Mes 6", peso: 78.4, cintura: 81.0, cadera: 97.5, biceps: 6.0, triceps: 10.0, subescapular: 12.2, suprailiaco: 14.0 }
           ]
         }
       ];
@@ -1612,7 +1756,16 @@
         });
         st.id = `st_demo_${index + 1}`;
         markWeeksUpTo(st, sp.doneWeeks);
+        st.customPlan.durationWeeks = 24;
         st.customPlan.selectedWeek = sp.activeWeek;
+        st.customPlan.weeklyPhases = Array.from({ length: 24 }, (_, wIdx) => {
+          if (wIdx < 4) return "p1_f1";
+          if (wIdx < 8) return "p1_f2";
+          if (wIdx < 12) return "p1_f3";
+          if (wIdx < 16) return "p1_f4";
+          if (wIdx < 20) return "p2_f1";
+          return "p2_f2";
+        });
         st.evaluations = sp.evals.map((ev, eIdx) => ({
           id: `ev_${st.id}_${eIdx + 1}`,
           date: shiftISOFromToday(ev.dateOffset),
@@ -1669,6 +1822,7 @@
           };
         });
       } catch (err) {
+        console.warn("Aviso IndexedDB escritura:", err);
         return false;
       }
     }
@@ -1690,6 +1844,7 @@
           };
         });
       } catch (err) {
+        console.warn("Aviso IndexedDB lectura:", err);
         return null;
       }
     }
@@ -1711,24 +1866,24 @@
           st.trainerId = db.trainers[0].id;
         }
         if (!st.completedWeeks) st.completedWeeks = {};
-        if (!st.manualCompletedWeeks) st.manualCompletedWeeks = { ...st.completedWeeks };
+        if (!st.base40Loads) st.base40Loads = {};
         if (!st.routineLogs) st.routineLogs = {};
+        if (!st.mealChecks) st.mealChecks = {};
         if (!Array.isArray(st.evaluations)) st.evaluations = [];
         if (!st.plan) {
           const t = getTodayISO();
           st.plan = { freq: "3", startDate: t, renewalDate: addOneCalendarMonth(t), price: 85000, extraClasses: 0 };
         }
         ensureStudentCustomPlan(st);
-        syncAutoChecklistFromAttendance(st);
       });
       if (!db.activeStudentId || !db.students.some(s => s.id === db.activeStudentId)) {
         db.activeStudentId = db.students[0].id;
       }
     }
 
-    // Credenciales pre-conectadas a Supabase PostgreSQL
-    const DEFAULT_SUPABASE_URL = "https://hfnbxddgtmquceizfzhe.supabase.co";
-    const DEFAULT_SUPABASE_KEY = "sb_publishable_XWgprWOjQhdEi-4rwvTs5g_Jw_xK1hy";
+    // Credenciales opcionales fijas (o configurables desde el botón ☁️ Nube DB)
+    const DEFAULT_SUPABASE_URL = "";
+    const DEFAULT_SUPABASE_KEY = "";
     const SB_CFG_KEY = "full_gym_supabase_cfg_v1";
 
     function getSupabaseConfig() {
@@ -1768,9 +1923,13 @@
         const { error } = await client
           .from("fullgym_state")
           .upsert({ id: "principal", data: payload, updated_at: new Date().toISOString() });
-        if (error) return false;
+        if (error) {
+          console.warn("Error subiendo a Supabase:", error.message);
+          return false;
+        }
         return true;
       } catch (e) {
+        console.warn("Fallo red Supabase:", e);
         return false;
       }
     }
@@ -1787,7 +1946,9 @@
         if (!error && row && row.data && Array.isArray(row.data.students) && row.data.students.length > 0) {
           return row.data;
         }
-      } catch (e) {}
+      } catch (e) {
+        console.warn("No se pudo leer Supabase:", e);
+      }
       return null;
     }
 
@@ -1860,6 +2021,7 @@
     async function loadDB() {
       updateCloudHeaderBadge();
 
+      // 1. Si hay conexión a Supabase configurada, intentar traer la versión más reciente de la nube
       const cloudData = await pullFromSupabase();
       if (cloudData) {
         normalizeLoadedDB(cloudData);
@@ -1867,12 +2029,14 @@
         return;
       }
 
+      // 2. Cargar desde IndexedDB local (Brave / Chrome / Edge)
       const idbData = await readFromIndexedDB();
       if (idbData && Array.isArray(idbData.students) && idbData.students.length > 0) {
         normalizeLoadedDB(idbData);
         return;
       }
 
+      // 3. Migrar desde localStorage si existían datos previos
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -1883,8 +2047,11 @@
             return;
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        console.warn("Error leyendo almacenamiento local:", e);
+      }
 
+      // 4. Cargar alumnos iniciales por defecto si la BD está vacía
       const demoStudents = seedInitialDemoStudents();
       db = {
         trainers: DEFAULT_TRAINERS_LIST.map(t => ({ ...t })),
@@ -1959,119 +2126,40 @@
     // =========================================================================
     // PLAN & ATTENDANCE CALCULATIONS
     // =========================================================================
-    function formatShortDateES(isoStr) {
-      if (!isoStr || !isoStr.includes("-")) return isoStr || "";
-      const [y, m, d] = isoStr.split("-");
-      const dt = new Date(Number(y), Number(m) - 1, Number(d));
-      const dayAbbr = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"][dt.getDay()] || "";
-      return `${dayAbbr} ${d}/${m}/${y}`;
-    }
-
-    function getAllStudentAttendanceHistory(student) {
-      const records = [];
-      Object.entries(db.agenda || {}).forEach(([slotKey, entries]) => {
-        const [datePart, hrPart] = slotKey.split("_");
-        (entries || []).forEach((e, entryIdx) => {
-          if (e.studentId === student.id) {
-            records.push({
-              slotKey,
-              entryIdx,
-              date: datePart,
-              hour: String(hrPart || "08").padStart(2, "0") + ":00",
-              status: e.status || "pending"
-            });
-          }
-        });
-      });
-      records.sort((a, b) => (a.date + a.hour).localeCompare(b.date + b.hour));
-      return records;
-    }
-
-    function syncAutoChecklistFromAttendance(student) {
-      if (!student) return;
-      if (!student.completedWeeks) student.completedWeeks = {};
-      if (!student.manualCompletedWeeks) student.manualCompletedWeeks = {};
-      const daysPerWeek = Math.min(5, Math.max(2, Number(student.plan?.freq) || 3));
-      const allAttended = getAllStudentAttendanceHistory(student).filter(r => r.status === "attended");
-
-      const autoKeys = new Set();
-      let idx = 0;
-      for (let m = 1; m <= 6; m++) {
-        for (let w = 1; w <= 4; w++) {
-          for (let d = 1; d <= daysPerWeek; d++) {
-            if (idx < allAttended.length) {
-              autoKeys.add(`m${m}_w${w}_d${d}`);
-              idx++;
-            }
-          }
-        }
-      }
-
-      for (let m = 1; m <= 6; m++) {
-        for (let w = 1; w <= 4; w++) {
-          for (let d = 1; d <= 5; d++) {
-            const k = `m${m}_w${w}_d${d}`;
-            if (autoKeys.has(k)) {
-              student.completedWeeks[k] = true;
-            } else if (!student.manualCompletedWeeks[k]) {
-              delete student.completedWeeks[k];
-            }
-          }
-        }
-      }
-    }
-
     function getStudentCycleStats(student) {
       const plan = student.plan || { freq: "3", startDate: getTodayISO(), renewalDate: addOneCalendarMonth(getTodayISO()), price: 85000, extraClasses: 0 };
-      const baseClasses = (plan.customTotalClasses && Number(plan.customTotalClasses) > 0)
-        ? Number(plan.customTotalClasses)
-        : getPlanMonthlyClasses(plan.freq);
-      const extraClasses = Math.max(0, Number(plan.extraClasses) || 0);
-      const importedAttended = Math.max(0, Number(plan.importedAttended) || 0);
+      const baseClasses = getPlanMonthlyClasses(plan.freq);
+      const extraClasses = Number(plan.extraClasses) || 0;
       const totalAllowed = baseClasses + extraClasses;
 
       let attendedInCycle = 0;
       let justifiedInCycle = 0;
       let absentInCycle = 0;
-      const cycleSessions = [];
 
       Object.entries(db.agenda || {}).forEach(([slotKey, entries]) => {
-        const [datePart, hrPart] = slotKey.split("_");
+        const datePart = slotKey.split("_")[0];
         if (datePart >= plan.startDate && datePart <= plan.renewalDate) {
-          (entries || []).forEach((e, entryIdx) => {
+          (entries || []).forEach(e => {
             if (e.studentId === student.id) {
               if (e.status === "attended") attendedInCycle++;
               else if (e.status === "justified") justifiedInCycle++;
               else if (e.status === "absent") absentInCycle++;
-              cycleSessions.push({
-                slotKey,
-                entryIdx,
-                date: datePart,
-                hour: String(hrPart || "08").padStart(2, "0") + ":00",
-                status: e.status || "pending"
-              });
             }
           });
         }
       });
 
-      cycleSessions.sort((a, b) => (a.date + a.hour).localeCompare(b.date + b.hour));
-
-      const totalAttended = importedAttended + attendedInCycle;
       const daysLeft = diffDaysFromToday(plan.renewalDate);
-      const remaining = Math.max(0, totalAllowed - totalAttended);
+      const remaining = Math.max(0, totalAllowed - attendedInCycle);
 
       return {
         plan,
         baseClasses,
         extraClasses,
-        importedAttended,
-        agendaAttended: attendedInCycle,
         totalAllowed,
-        usedCount: totalAttended,
+        usedCount: attendedInCycle,
         justifiedInCycle,
         absentInCycle,
-        cycleSessions,
         remaining,
         daysLeft
       };
@@ -2253,14 +2341,10 @@
         <div class="card" style="border-color:var(--amber); background:rgba(245,158,11,0.08); padding:10px 14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div>
-              <span class="kicker">🔔 Notificación de Renovaciones (≤ 7 días) · Haz clic en un alumno para ir a su resumen de clases</span>
+              <span class="kicker">🔔 Notificación de Renovaciones (≤ 7 días)</span>
               ${alerts.map(a => `
-                <div style="font-size:12px; margin-top:4px;">
-                  <a href="#resumenClasesPeriodo" onclick="goToStudentClassSummary('${a.id}'); return false;"
-                    style="color:var(--sky); font-weight:800; text-decoration:underline; cursor:pointer;">
-                    👤 ${a.nombre} ➔
-                  </a>
-                  <span style="color:${a.isExp ? '#fda4af' : '#fbbf24'};">${a.msg}</span>
+                <div style="font-size:12px; margin-top:2px;">
+                  <strong>${a.nombre}:</strong> <span style="color:${a.isExp ? '#fda4af' : '#fbbf24'};">${a.msg}</span>
                 </div>
               `).join("")}
             </div>
@@ -2278,32 +2362,14 @@
 
       if (currentTab === "ficha") renderFichaTab(st);
       else if (currentTab === "agenda") renderAgendaTab();
+      else if (currentTab === "calc") renderCalculadoraTab(st);
       else if (currentTab === "rutinas") renderRutinasTab(st);
     }
 
     // =========================================================================
     // TAB 1: FICHA, MENSUALIDAD, CHECKLIST 24 SEMANAS Y ANTROPOMETRÍA
     // =========================================================================
-    window.goToStudentClassSummary = function(studentId) {
-      db.activeStudentId = studentId;
-      currentTab = "ficha";
-      document.querySelectorAll(".nav-tab").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === "ficha");
-      });
-      saveDB();
-      renderAll();
-      setTimeout(() => {
-        const el = document.getElementById("resumenClasesPeriodo");
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-          el.style.boxShadow = "0 0 0 2px var(--amber-light)";
-          setTimeout(() => { el.style.boxShadow = ""; }, 1800);
-        }
-      }, 60);
-    };
-
     function renderFichaTab(student) {
-      syncAutoChecklistFromAttendance(student);
       const stats = getStudentCycleStats(student);
       const trainer = getStudentTrainer(student);
       const daysPerWeek = Math.min(5, Math.max(2, Number(stats.plan.freq) || 3));
@@ -2346,6 +2412,7 @@
 
       const main = document.getElementById("appMainContent");
       main.innerHTML = `
+        <!-- FICHA PERSONAL Y ASIGNACIÓN DE ENTRENADOR -->
         <section class="card">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
             <div>
@@ -2372,6 +2439,7 @@
           </div>
         </section>
 
+        <!-- PLAN MENSUAL, CLASES RECUPERATIVAS Y COBRANZA -->
         <section class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <div>
@@ -2394,14 +2462,8 @@
                 </div>
               </div>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;" class="no-print">
-              <div style="display:inline-flex; align-items:center; gap:4px; background:var(--bg-850); border:1px solid var(--border-strong); border-radius:9px; padding:3px 6px;">
-                <span style="font-size:10.5px; color:var(--sky); font-weight:800;">Justif. extra:</span>
-                <button type="button" onclick="adjustJustifiedMakeupClass(-1)" class="btn btn-danger btn-sm" style="padding:2px 7px;" title="Quitar 1 clase justificada">−</button>
-                <input type="number" min="0" max="30" value="${stats.extraClasses}" onchange="setJustifiedMakeupClassCount(this.value)"
-                  class="input" style="width:46px; padding:2px 4px; text-align:center; font-weight:800; font-size:11.5px;" title="Editar cantidad de clases justificadas" />
-                <button type="button" onclick="adjustJustifiedMakeupClass(1)" class="btn btn-dark btn-sm" style="padding:2px 7px;" title="Agregar 1 clase justificada">+</button>
-              </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" class="no-print">
+              <button onclick="addJustifiedMakeupClass()" class="btn btn-dark btn-sm">🔄 +1 Clase Justificada</button>
               <button onclick="renewStudentPlan()" class="btn btn-amber btn-sm">↻ Renovar (+1 Mes)</button>
               <button onclick="openBillingModal()" class="btn btn-emerald btn-sm">💬 Cobro WhatsApp</button>
             </div>
@@ -2420,10 +2482,7 @@
             <div class="card-inner">
               <span class="kicker">Clases Consumidas</span>
               <strong style="font-size:16px; color:var(--amber-light);">${stats.usedCount} / ${stats.totalAllowed}</strong>
-              <div style="font-size:11px; color:var(--text-muted);">
-                Quedan: <strong style="color:#6ee7b7;">${stats.remaining} clase(s)</strong>
-                ${stats.importedAttended > 0 ? `<br>(Planilla: ${stats.importedAttended} + Agenda: ${stats.agendaAttended})` : ""}
-              </div>
+              <div style="font-size:11px; color:var(--text-muted);">Disponibles: ${stats.remaining} clase(s)</div>
             </div>
             <div class="card-inner">
               <span class="kicker">Asistencia / Justif.</span>
@@ -2436,46 +2495,9 @@
               <div style="font-size:11px; color:var(--text-muted);">Renovación mensual</div>
             </div>
           </div>
-
-          <div id="resumenClasesPeriodo" class="card-inner" style="margin-top:12px; border-color:rgba(56,189,248,0.45); transition:box-shadow 0.3s ease;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-              <div>
-                <span class="kicker" style="color:var(--sky);">Detalle de Clases del Período (${stats.plan.startDate} al ${stats.plan.renewalDate})</span>
-                <strong style="font-size:13px;">Resumen de Fechas Asistidas y Justificadas (${stats.cycleSessions.length} registro(s) en agenda)</strong>
-              </div>
-              <button type="button" onclick="sendAttendanceSummaryWhatsApp()" class="btn btn-dark btn-sm no-print">📋 Enviar Resumen Asistencia</button>
-            </div>
-            ${stats.cycleSessions.length === 0 ? `
-              <p style="font-size:12px; color:var(--text-muted); margin:0;">
-                Aún no hay sesiones registradas en la Agenda para este período. Cuando marques <strong>✓ Asistió</strong> en Agenda, las fechas aparecerán aquí y marcarán automáticamente el checklist del macrociclo.
-              </p>
-            ` : `
-              <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                ${stats.cycleSessions.map((ses, sIdx) => {
-                  const isAtt = ses.status === "attended";
-                  const isJus = ses.status === "justified";
-                  const isAbs = ses.status === "absent";
-                  const badgeCls = isAtt ? "badge-emerald" : isJus ? "badge-sky" : isAbs ? "badge-rose" : "badge-amber";
-                  const statusTxt = isAtt ? "✓ Asistió" : isJus ? "🔄 Justificada" : isAbs ? "✕ Falta" : "⏳ Agendada";
-                  return `
-                    <div style="background:var(--bg-900); border:1px solid var(--border-strong); border-radius:9px; padding:6px 9px; display:flex; align-items:center; gap:7px;">
-                      <div>
-                        <div style="font-size:11.5px; font-weight:800;">${isAtt ? `#${sIdx + 1} · ` : ""}${formatShortDateES(ses.date)} <span style="color:var(--text-muted); font-weight:600;">(${ses.hour})</span></div>
-                        <span class="badge ${badgeCls}" style="margin-top:2px;">${statusTxt}</span>
-                      </div>
-                      <div class="no-print" style="display:flex; gap:3px;">
-                        <button type="button" onclick="setAgendaStatus('${ses.slotKey}', ${ses.entryIdx}, 'attended')" class="btn btn-sm ${isAtt ? 'btn-emerald' : 'btn-dark'}" style="padding:2px 5px; font-size:10px;" title="Marcar Asistió">✓</button>
-                        <button type="button" onclick="setAgendaStatus('${ses.slotKey}', ${ses.entryIdx}, 'justified')" class="btn btn-sm ${isJus ? 'btn-blue' : 'btn-dark'}" style="padding:2px 5px; font-size:10px;" title="Marcar Justificada">🔄</button>
-                        <button type="button" onclick="removeAgendaEntry('${ses.slotKey}', ${ses.entryIdx}, false)" class="btn btn-danger btn-sm" style="padding:2px 5px; font-size:10px;" title="Quitar registro">✕</button>
-                      </div>
-                    </div>
-                  `;
-                }).join("")}
-              </div>
-            `}
-          </div>
         </section>
 
+        <!-- CHECKLIST MAESTRO DE AVANCE (24 SEMANAS · SEGÚN PLAN ELEGIDO) -->
         <section class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div>
@@ -2522,6 +2544,7 @@
           </div>
         </section>
 
+        <!-- EVALUACIÓN ANTROPOMÉTRICA (4 PLIEGUES + PESO, CINTURA, CADERA) -->
         <section class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <div>
@@ -2559,74 +2582,116 @@
               </div>
             </div>
           ` : ""}
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Control / Fecha</th>
+                  <th>Peso</th>
+                  <th>Cint / Cad</th>
+                  <th>Bíc / Tríc / Sub / Sup (mm)</th>
+                  <th>Σ 4 Pliegues</th>
+                  <th>% Grasa</th>
+                  <th>Peso Magro</th>
+                  <th>Masa Musc.</th>
+                  <th class="no-print">Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${evals.map((ev, idx) => {
+                  const c = calcBodyComposition(ev, student);
+                  return `
+                    <tr>
+                      <td><strong>${ev.label}</strong><br><span style="font-size:10.5px; color:var(--text-muted);">${ev.date}</span></td>
+                      <td><strong>${c.peso} kg</strong></td>
+                      <td>${c.cintura} / ${c.cadera} cm<br><span style="font-size:10px; color:var(--text-muted);">ICC: ${c.whr}</span></td>
+                      <td>${c.biceps} / ${c.triceps} / ${c.subescapular} / ${c.suprailiaco}</td>
+                      <td><strong>${c.sum4} mm</strong></td>
+                      <td><span class="badge badge-amber">${c.fatPct}%</span> (${c.fatKg} kg)</td>
+                      <td><strong>${c.leanKg} kg</strong></td>
+                      <td><span class="badge badge-emerald">${c.muscleKg} kg</span> (${c.musclePct}%)</td>
+                      <td class="no-print" style="white-space:nowrap;">
+                        <button onclick="openEvalModal(${idx})" class="btn btn-dark btn-sm" title="Editar evaluación">✏️ Editar</button>
+                        ${evals.length > 1 ? `<button onclick="deleteEvaluation(${idx})" class="btn btn-danger btn-sm" title="Eliminar">🗑</button>` : ""}
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          ${evals.length >= 2 && firstComp && lastComp ? `
+            <div class="card-inner" style="margin-top:12px; border-color:var(--emerald);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                <div>
+                  <span class="kicker">Comparativa Automática Activa (${evals.length} Evaluaciones)</span>
+                  <strong style="font-size:13px;">${evals[0].label} (${evals[0].date}) ➔ ${evals[evals.length - 1].label} (${evals[evals.length - 1].date})</strong>
+                </div>
+                <button onclick="openCompReportModal()" class="btn btn-emerald btn-sm no-print">💬 Ver / Enviar Informe Completo</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Indicador</th>
+                      <th>1ª Eval. (${evals[0].date})</th>
+                      <th>Última Eval. (${evals[evals.length - 1].date})</th>
+                      <th>Diferencia / Progreso</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Peso Corporal</strong></td>
+                      <td>${firstComp.peso} kg</td>
+                      <td>${lastComp.peso} kg</td>
+                      <td><strong>${fmtDiff(lastComp.peso - firstComp.peso, " kg")}</strong></td>
+                    </tr>
+                    <tr>
+                      <td><strong>% Grasa Corporal</strong></td>
+                      <td>${firstComp.fatPct}% (${firstComp.fatKg} kg)</td>
+                      <td>${lastComp.fatPct}% (${lastComp.fatKg} kg)</td>
+                      <td><span class="badge ${lastComp.fatPct <= firstComp.fatPct ? 'badge-emerald' : 'badge-rose'}">${fmtDiff(lastComp.fatPct - firstComp.fatPct, "%")}</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Masa Muscular Estimada</strong></td>
+                      <td>${firstComp.muscleKg} kg (${firstComp.musclePct}%)</td>
+                      <td>${lastComp.muscleKg} kg (${lastComp.musclePct}%)</td>
+                      <td><span class="badge ${lastComp.muscleKg >= firstComp.muscleKg ? 'badge-emerald' : 'badge-rose'}">${fmtDiff(lastComp.muscleKg - firstComp.muscleKg, " kg")}</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Peso Magro</strong></td>
+                      <td>${firstComp.leanKg} kg</td>
+                      <td>${lastComp.leanKg} kg</td>
+                      <td><strong>${fmtDiff(lastComp.leanKg - firstComp.leanKg, " kg")}</strong></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Perímetro Cintura / Cadera</strong></td>
+                      <td>${firstComp.cintura} / ${firstComp.cadera} cm</td>
+                      <td>${lastComp.cintura} / ${lastComp.cadera} cm</td>
+                      <td>Cint: <strong>${fmtDiff(lastComp.cintura - firstComp.cintura, " cm")}</strong> · Cad: <strong>${fmtDiff(lastComp.cadera - firstComp.cadera, " cm")}</strong></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Sumatoria 4 Pliegues</strong></td>
+                      <td>${firstComp.sum4} mm</td>
+                      <td>${lastComp.sum4} mm</td>
+                      <td><span class="badge ${lastComp.sum4 <= firstComp.sum4 ? 'badge-emerald' : 'badge-rose'}">${fmtDiff(lastComp.sum4 - firstComp.sum4, " mm")}</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : ""}
         </section>
       `;
     }
 
     window.toggleMasterWeek = function(key) {
       const st = getActiveStudent();
-      if (!st.completedWeeks) st.completedWeeks = {};
-      if (!st.manualCompletedWeeks) st.manualCompletedWeeks = {};
-      const nextVal = !st.completedWeeks[key];
-      st.completedWeeks[key] = nextVal;
-      st.manualCompletedWeeks[key] = nextVal;
+      st.completedWeeks[key] = !st.completedWeeks[key];
       saveDB();
       renderAll();
-    };
-
-    window.adjustJustifiedMakeupClass = function(delta) {
-      const st = getActiveStudent();
-      const current = Math.max(0, Number(st.plan.extraClasses) || 0);
-      const nextVal = Math.max(0, current + delta);
-      st.plan.extraClasses = nextVal;
-      saveDB();
-      renderAll();
-      showToast(delta > 0 ? `✓ +1 Clase justificada (Total extra: ${nextVal})` : `✓ Clase justificada quitada (Total extra: ${nextVal})`);
-    };
-
-    window.setJustifiedMakeupClassCount = function(rawVal) {
-      const st = getActiveStudent();
-      const parsed = Math.max(0, parseInt(rawVal, 10) || 0);
-      st.plan.extraClasses = parsed;
-      saveDB();
-      renderAll();
-      showToast(`✓ Clases justificadas extra fijadas en ${parsed}`);
-    };
-
-    window.sendAttendanceSummaryWhatsApp = function() {
-      const st = getActiveStudent();
-      const stats = getStudentCycleStats(st);
-      const trainer = getStudentTrainer(st);
-      const attendedList = stats.cycleSessions.filter(s => s.status === "attended");
-      const justifiedList = stats.cycleSessions.filter(s => s.status === "justified");
-
-      const lines = [
-        `📅 *RESUMEN DE ASISTENCIA · FULL GYM*`,
-        `👤 *Alumno:* ${st.nombre}`,
-        `📆 *Período:* ${stats.plan.startDate} al ${stats.plan.renewalDate}`,
-        `✅ *Clases realizadas:* ${stats.usedCount} de ${stats.totalAllowed}${stats.extraClasses > 0 ? ` (incluye +${stats.extraClasses} justificada)` : ""}`,
-        `━━━━━━━━━━━━━━━━━━━━━━`
-      ];
-
-      if (attendedList.length > 0) {
-        lines.push(`\n*Fechas asistidas:*`);
-        attendedList.forEach((s, idx) => {
-          lines.push(`  ${idx + 1}. ${formatShortDateES(s.date)} (${s.hour})`);
-        });
-      }
-      if (justifiedList.length > 0) {
-        lines.push(`\n*Fechas justificadas:*`);
-        justifiedList.forEach(s => {
-          lines.push(`  • ${formatShortDateES(s.date)} (${s.hour})`);
-        });
-      }
-
-      lines.push(`\n━━━━━━━━━━━━━━━━━━━━━━`);
-      lines.push(`👨‍🏫 *${trainer.nombre}* · ${trainer.especialidad || "Personal Trainer"}`);
-
-      const text = encodeURIComponent(lines.join("\n"));
-      const phone = (st.phone || "").replace(/\D/g, "");
-      window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, "_blank");
     };
 
     window.changeActiveStudentPlanFreq = function(newFreq) {
@@ -2657,13 +2722,20 @@
       showToast(`✓ Entrenador asignado: ${tr.nombre}`);
     };
 
+    window.addJustifiedMakeupClass = function() {
+      const st = getActiveStudent();
+      st.plan.extraClasses = (Number(st.plan.extraClasses) || 0) + 1;
+      saveDB();
+      renderAll();
+      showToast("✓ +1 Clase recuperativa añadida al mes vigente");
+    };
+
     window.renewStudentPlan = function() {
       const st = getActiveStudent();
       const today = getTodayISO();
       st.plan.startDate = today;
       st.plan.renewalDate = addOneCalendarMonth(today);
       st.plan.extraClasses = 0;
-      st.plan.importedAttended = 0;
       saveDB();
       renderAll();
       showToast(`✓ Mensualidad renovada hasta ${st.plan.renewalDate}`);
@@ -2728,8 +2800,6 @@
               <button onclick="changeAgendaWeek(-1)" class="btn btn-dark btn-sm">◀ Anterior</button>
               <button onclick="changeAgendaWeek(0)" class="btn btn-dark btn-sm">Hoy</button>
               <button onclick="changeAgendaWeek(1)" class="btn btn-dark btn-sm">Siguiente ▶</button>
-              <button onclick="copyAgendaDayToNextWeek()" class="btn btn-blue btn-sm" title="Copiar todos los alumnos citados de este día a la misma hora de la próxima semana">📅 Trasladar ${activeDay.name} ➔ Próx. Sem</button>
-              <button onclick="copyAgendaFullWeekToNextWeek()" class="btn btn-amber btn-sm" title="Copiar toda la semana (Lunes a Sábado) a la semana siguiente">📆 Trasladar Semana Completa ➔</button>
               <button onclick="openScheduleReportModal()" class="btn btn-emerald btn-sm">📋 Reporte Horarios</button>
             </div>
           </div>
@@ -2754,9 +2824,9 @@
             <table>
               <thead>
                 <tr>
-                  <th style="width:130px;" class="no-print">Citar</th>
                   <th style="width:110px;">Módulo Hora</th>
                   <th>Alumnos Citados y Control de Asistencia (${activeDay.name} ${activeDay.shortDate})</th>
+                  <th style="width:130px;" class="no-print">Citar</th>
                 </tr>
               </thead>
               <tbody>
@@ -2766,9 +2836,6 @@
                   const hrLabel = `${String(hr).padStart(2, "0")}:00 - ${String(hr + 1).padStart(2, "0")}:00`;
                   return `
                     <tr>
-                      <td class="no-print">
-                        <button onclick="openSlotModal('${slotKey}', '${activeDay.name} ${activeDay.shortDate} · ${String(hr).padStart(2, "0")}:00 hrs')" class="btn btn-amber btn-sm">+ Citar Alumno</button>
-                      </td>
                       <td><strong>⏰ ${String(hr).padStart(2, "0")}:00</strong><br><span style="font-size:10px; color:var(--text-muted);">${hrLabel}</span></td>
                       <td>
                         ${entries.length === 0 ? `<span style="font-size:11.5px; color:var(--text-muted);">Disponible</span>` : `
@@ -2800,6 +2867,9 @@
                           </div>
                         `}
                       </td>
+                      <td class="no-print">
+                        <button onclick="openSlotModal('${slotKey}', '${activeDay.name} ${activeDay.shortDate} · ${String(hr).padStart(2, "0")}:00 hrs')" class="btn btn-amber btn-sm">+ Citar Alumno</button>
+                      </td>
                     </tr>
                   `;
                 }).join("")}
@@ -2813,77 +2883,6 @@
     window.changeAgendaWeek = function(delta) {
       agendaWeekOffset = delta === 0 ? 0 : agendaWeekOffset + delta;
       renderAll();
-    };
-
-    window.copyAgendaDayToNextWeek = function() {
-      const days = getWeekDays(agendaWeekOffset);
-      const activeDay = days[selectedAgendaDayIdx] || days[0];
-      let copiedCount = 0;
-
-      AGENDA_HOURS.forEach(hr => {
-        const srcKey = `${activeDay.iso}_${hr}`;
-        const dstKey = shiftSlotKeyByWeeks(srcKey, 1);
-        const srcEntries = db.agenda[srcKey] || [];
-        if (srcEntries.length === 0) return;
-
-        if (!db.agenda[dstKey]) db.agenda[dstKey] = [];
-        srcEntries.forEach(item => {
-          if (!db.agenda[dstKey].some(e => e.studentId === item.studentId)) {
-            db.agenda[dstKey].push({
-              studentId: item.studentId,
-              status: "pending",
-              recurrenceId: item.recurrenceId || null
-            });
-            copiedCount++;
-          }
-        });
-      });
-
-      if (copiedCount === 0) {
-        showToast(`⚠️ No hay citas nuevas para trasladar desde ${activeDay.name} ${activeDay.shortDate}`);
-        return;
-      }
-
-      agendaWeekOffset += 1;
-      saveDB();
-      renderAll();
-      showToast(`✓ ${copiedCount} cita(s) del ${activeDay.name} trasladadas a la próxima semana`);
-    };
-
-    window.copyAgendaFullWeekToNextWeek = function() {
-      const days = getWeekDays(agendaWeekOffset);
-      let copiedCount = 0;
-
-      days.forEach(dayObj => {
-        AGENDA_HOURS.forEach(hr => {
-          const srcKey = `${dayObj.iso}_${hr}`;
-          const dstKey = shiftSlotKeyByWeeks(srcKey, 1);
-          const srcEntries = db.agenda[srcKey] || [];
-          if (srcEntries.length === 0) return;
-
-          if (!db.agenda[dstKey]) db.agenda[dstKey] = [];
-          srcEntries.forEach(item => {
-            if (!db.agenda[dstKey].some(e => e.studentId === item.studentId)) {
-              db.agenda[dstKey].push({
-                studentId: item.studentId,
-                status: "pending",
-                recurrenceId: item.recurrenceId || null
-              });
-              copiedCount++;
-            }
-          });
-        });
-      });
-
-      if (copiedCount === 0) {
-        showToast("⚠️ No hay citas nuevas en esta semana para trasladar");
-        return;
-      }
-
-      agendaWeekOffset += 1;
-      saveDB();
-      renderAll();
-      showToast(`✓ Semana completa trasladada (${copiedCount} cita(s) copiadas a la próxima semana)`);
     };
 
     window.selectAgendaDay = function(idx) {
@@ -3106,14 +3105,6 @@
         }
       }
 
-      const targetStudent = db.students.find(s => s.id === entry.studentId);
-      if (targetStudent) {
-        syncAutoChecklistFromAttendance(targetStudent);
-        if (newStatus === "attended" && prevStatus !== "attended") {
-          showToast(`✓ Asistencia registrada y marcada en checklist de ${targetStudent.nombre}`);
-        }
-      }
-
       saveDB();
       renderAll();
     };
@@ -3133,7 +3124,8 @@
           if (entries.length > 0) {
             const names = entries.map(e => {
               const st = db.students.find(s => s.id === e.studentId);
-              return st ? st.nombre : "Alumno";
+              const tr = st ? getStudentTrainer(st) : null;
+              return st ? `${st.nombre} (PT: ${tr ? tr.nombre.split(" ")[0] : ""})` : "Alumno";
             }).join(", ");
             daySlots.push(`  ⏰ *${String(hr).padStart(2, "0")}:00 hrs:* ${names}`);
           }
@@ -3160,7 +3152,74 @@
     };
 
     // =========================================================================
-    // TAB 3: CREADOR DE RUTINAS Y PERIODIZACIÓN (1, 2, 3 O 4 DÍAS)
+    // TAB 3: CALCULADORA DE CARGAS (FÓRMULA OFICIAL 40% ÷ 4 = 10%)
+    // =========================================================================
+    function renderCalculadoraTab(student) {
+      const main = document.getElementById("appMainContent");
+      main.innerHTML = `
+        <section class="card">
+          <div style="margin-bottom:10px;">
+            <span class="kicker">Fórmula Oficial Fase I: Carga 40% ÷ 4 = 10% Base</span>
+            <h2 class="section-title">Calculadora de Progresión Piramidal de Cargas</h2>
+            <p class="section-desc">Ingrese el peso liviano estimado al <strong>40% (Semana 1)</strong> para calcular automáticamente toda la progresión de 6 meses.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Grupo</th>
+                  <th>Ejercicio Referencia</th>
+                  <th style="width:105px;">Sem 1 (40%)</th>
+                  <th>10% Base</th>
+                  <th>Sem 2 (45%)</th>
+                  <th>Sem 3 (55%)</th>
+                  <th>Sem 4 (60%)</th>
+                  <th>Fase II (65%)</th>
+                  <th>Fase III (75%)</th>
+                  <th>Fase IV (100%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${CALC_EXERCISES.map(ex => {
+                  const p40 = Number(student.base40Loads[ex.id]) || ex.def40;
+                  const p10 = p40 / 4;
+                  return `
+                    <tr>
+                      <td><strong>${ex.muscle}</strong></td>
+                      <td>${ex.name}</td>
+                      <td>
+                        <input type="number" step="0.5" min="1" max="400" value="${p40}"
+                          onchange="updateBase40Load('${ex.id}', this.value)"
+                          class="input" style="padding:4px 6px; font-weight:800; border-color:var(--amber);" />
+                      </td>
+                      <td>${p10.toFixed(2)} kg</td>
+                      <td><strong>${(p10 * 4.5).toFixed(1)} kg</strong></td>
+                      <td><strong>${(p10 * 5.5).toFixed(1)} kg</strong></td>
+                      <td><span class="badge badge-amber">${(p10 * 6.0).toFixed(1)} kg</span></td>
+                      <td>${(p10 * 6.5).toFixed(1)} kg</td>
+                      <td>${(p10 * 7.5).toFixed(1)} kg</td>
+                      <td><span class="badge badge-emerald">${(p10 * 10.0).toFixed(1)} kg</span></td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    window.updateBase40Load = function(exId, val) {
+      const st = getActiveStudent();
+      st.base40Loads[exId] = parseFloat(val) || 1;
+      saveDB();
+      renderAll();
+      showToast("✓ Cargas recalculadas");
+    };
+
+    // =========================================================================
+    // TAB 5: CREADOR DE RUTINAS Y PERIODIZACIÓN (1, 2, 3 O 4 DÍAS)
     // =========================================================================
     function renderRutinasTab(student) {
       ensureStudentCustomPlan(student);
@@ -3169,7 +3228,7 @@
       const selWeek = Number(cp.selectedWeek) || 1;
       const weekInMonth = ((selWeek - 1) % 4) + 1;
       const isOneDay = freq === "1";
-      const targetQuota = freq === "1" ? 10 : freq === "2" ? 5 : freq === "3" ? 4 : 3;
+      const targetQuota = freq === "1" ? 9 : freq === "2" ? 4 : freq === "3" ? 3 : 2;
       const assignedPhaseId = cp.weeklyPhases[selWeek - 1] || "p1_f1";
       const assignedPhaseObj = PHASES_CATALOG.find(p => p.id === assignedPhaseId) || PHASES_CATALOG[0];
       const otherStudents = db.students.filter(s => s.id !== student.id);
@@ -3182,45 +3241,13 @@
               <span class="kicker">Planificación a Medida · Full Gym</span>
               <h2 class="section-title">Creador de Rutinas y Periodización Semanal</h2>
               <p class="section-desc">
-                Catálogo de <strong>10 Músculos</strong> (incluye <strong>Glúteos</strong>): <strong>1 Día / Pirámide I</strong> (hasta 10 músculos) · <strong>2 Días</strong> (5 músc/día) · <strong>3 Días</strong> (3-4 músc/día) · <strong>4 Días</strong> (2-3 músc/día).
+                Regla: <strong>1 Día</strong> (9 músculos) · <strong>2 Días</strong> (4 músc/día) · <strong>3 Días</strong> (3 músc/día) · <strong>4 Días</strong> (2 músc/día). Series editables en todas las etapas.
               </p>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;" class="no-print">
               <button onclick="openPeriodizationReportModal()" class="btn btn-amber btn-sm">📋 Informe Periodización</button>
               <button onclick="sendCustomRoutineWhatsApp()" class="btn btn-emerald btn-sm">💬 Enviar Rutina WhatsApp</button>
               <button onclick="window.print()" class="btn btn-dark btn-sm">🖨 Imprimir</button>
-            </div>
-          </div>
-
-          <!-- PLANTILLAS BASE POR SEXO (MES 1 FULL BODY + MES 2 DIVISIÓN 2 DÍAS) Y 4 MESES PIRÁMIDES -->
-          <div class="card-inner no-print" style="margin-bottom:12px; border-color:var(--amber); background:rgba(245,158,11,0.07); display:flex; flex-direction:column; gap:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div>
-                <span class="kicker">Rutinas Base Estándar para Alumnos Nuevos · Mes 1 (Full Body) + Mes 2 (División 2 Días)</span>
-                <strong style="font-size:12.5px;">Asignar Rutina Base según Sexo (Semanas 1 a 8):</strong>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" onclick="applyGenderBaseRoutine('M')" class="btn btn-amber btn-sm">
-                  👨 Rutina Base Hombre (9 Músculos · Sem 1-4 FB / Sem 5-8 2 Días)
-                </button>
-                <button type="button" onclick="applyGenderBaseRoutine('F')" class="btn btn-emerald btn-sm">
-                  👩 Rutina Base Mujer (10 Músculos · Sem 1-4 FB / Sem 5-8 2 Días)
-                </button>
-              </div>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid rgba(255,255,255,0.08); padding-top:8px;">
-              <div>
-                <span class="kicker" style="color:var(--fg-blue-light);">Macrociclo Completo 4 Meses (16 Semanas)</span>
-                <span style="font-size:12px; color:var(--text-muted);">Progresión extendida por fases piramidales:</span>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" onclick="applyStandard4MonthPyramid(1)" class="btn btn-dark btn-sm">
-                  🏛️ Pirámide I (4 Meses · Fases I→IV)
-                </button>
-                <button type="button" onclick="applyStandard4MonthPyramid(2)" class="btn btn-blue btn-sm">
-                  ⚡ Pirámide II (4 Meses · Densidad y Superseries)
-                </button>
-              </div>
             </div>
           </div>
 
@@ -3240,14 +3267,15 @@
             </div>
           ` : ""}
 
+          <!-- CONFIGURADOR DE FRECUENCIA Y DURACIÓN -->
           <div class="grid-3" style="margin-bottom:12px;">
             <div class="card-inner">
               <label style="display:block; font-size:11px; font-weight:700; color:var(--amber-light); margin-bottom:4px;">Frecuencia Semanal</label>
               <select onchange="changeCustomPlanFreq(this.value)" class="select">
-                <option value="1" ${freq === "1" ? "selected" : ""}>1 Día / Sem · Pirámide I (10 Músculos Full Body)</option>
-                <option value="2" ${freq === "2" ? "selected" : ""}>2 Días / Sem (5 Músculos por Día)</option>
-                <option value="3" ${freq === "3" ? "selected" : ""}>3 Días / Sem (3-4 Músculos por Día)</option>
-                <option value="4" ${freq === "4" ? "selected" : ""}>4 Días / Sem (2-3 Músculos por Día)</option>
+                <option value="1" ${freq === "1" ? "selected" : ""}>1 Día / Sem (Full Body 9 Músculos)</option>
+                <option value="2" ${freq === "2" ? "selected" : ""}>2 Días / Sem (4 Músculos por Día)</option>
+                <option value="3" ${freq === "3" ? "selected" : ""}>3 Días / Sem (3 Músculos por Día)</option>
+                <option value="4" ${freq === "4" ? "selected" : ""}>4 Días / Sem (2 Músculos por Día)</option>
               </select>
             </div>
             <div class="card-inner">
@@ -3268,6 +3296,7 @@
             </div>
           </div>
 
+          <!-- MATRIZ DE ASIGNACIÓN DE FASE SEMANAL -->
           <div class="card-inner" style="margin-bottom:14px;">
             <span class="kicker">Periodización: Asignar Fase Piramidal por Semana</span>
             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:6px; margin-top:6px;">
@@ -3289,6 +3318,7 @@
             </div>
           </div>
 
+          <!-- RESUMEN SEMANA ACTIVA -->
           <div class="card-inner" style="margin-bottom:12px; border-color:var(--sky);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
               <div>
@@ -3301,46 +3331,33 @@
             </div>
           </div>
 
-          ${selWeek >= 5 && Array.isArray(cp.month2Days) ? `
-            <div class="card-inner no-print" style="margin-bottom:12px; border-color:var(--emerald); background:rgba(16,185,129,0.08); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div>
-                <span class="kicker" style="color:#6ee7b7;">Mes 2 Activo (Semanas 5 a 8) · División en 2 Días</span>
-                <span style="font-size:12px;">Cambiar método de toda la Semana ${selWeek} entre Series Planas o Piramidales:</span>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" onclick="setAllSlotsMethodForWeek(${selWeek}, 'Series Planas')" class="btn btn-dark btn-sm">📏 Todo a Series Planas</button>
-                <button type="button" onclick="setAllSlotsMethodForWeek(${selWeek}, 'Piramidales')" class="btn btn-amber btn-sm">📐 Todo a Piramidales</button>
-              </div>
-            </div>
-          ` : ""}
-
           <!-- BLOQUES DE DÍAS CON MÉTODO DE ENTRENAMIENTO (SERIES EDITABLES + TIPO) Y NOTAS -->
           <div style="display:flex; flex-direction:column; gap:12px;">
-            ${(selWeek >= 5 && Array.isArray(cp.month2Days) ? cp.month2Days : cp.days).map((dayObj, dIdx) => {
-              const isM2 = selWeek >= 5 && Array.isArray(cp.month2Days);
-              const effectiveQuota = isM2 ? 5 : targetQuota;
+            ${cp.days.map((dayObj, dIdx) => {
               const selectedMuscles = dayObj.slots.map(s => s.muscle);
               return `
                 <div class="card-inner">
                   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                    <input type="text" value="${dayObj.title}" onchange="updateCustomDayTitle(${dIdx}, this.value, ${isM2})"
-                      class="input" style="max-width:420px; font-weight:800; color:var(--amber-light);" />
-                    <span class="badge ${dayObj.slots.length === effectiveQuota ? 'badge-emerald' : 'badge-amber'}">
-                      ${dayObj.slots.length} / ${effectiveQuota} Músculos asignados
+                    <input type="text" value="${dayObj.title}" onchange="updateCustomDayTitle(${dIdx}, this.value)"
+                      class="input" style="max-width:380px; font-weight:800; color:var(--amber-light);" />
+                    <span class="badge ${dayObj.slots.length === targetQuota ? 'badge-emerald' : 'badge-amber'}">
+                      ${dayObj.slots.length} / ${targetQuota} Músculos asignados
                     </span>
                   </div>
 
-                  <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px;" class="no-print">
-                    ${MUSCLE_GROUPS.map(m => {
-                      const active = selectedMuscles.includes(m);
-                      return `
-                        <button type="button" onclick="toggleDayMuscle(${dIdx}, '${m}', ${isM2})"
-                          class="btn btn-sm ${active ? 'btn-amber' : 'btn-dark'}">
-                          ${active ? "✓ " : "+ "}${m}
-                        </button>
-                      `;
-                    }).join("")}
-                  </div>
+                  ${!isOneDay ? `
+                    <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px;" class="no-print">
+                      ${MUSCLE_GROUPS.map(m => {
+                        const active = selectedMuscles.includes(m);
+                        return `
+                          <button type="button" onclick="toggleDayMuscle(${dIdx}, '${m}')"
+                            class="btn btn-sm ${active ? 'btn-amber' : 'btn-dark'}">
+                            ${active ? "✓ " : "+ "}${m}
+                          </button>
+                        `;
+                      }).join("")}
+                    </div>
+                  ` : ""}
 
                   <div class="table-wrap">
                     <table>
@@ -3359,10 +3376,6 @@
                           const currentSetsVal = weekSetsMap[selWeek] !== undefined
                             ? weekSetsMap[selWeek]
                             : (Number(slot.sets) || (isOneDay ? (weekInMonth <= 2 ? 3 : 4) : 12));
-                          const weekMethodMap = slot.weeklyMethods || {};
-                          const currentMethodVal = weekMethodMap[selWeek] !== undefined ? weekMethodMap[selWeek] : slot.method;
-                          const weekNoteMap = slot.weeklyNotes || {};
-                          const currentNoteVal = weekNoteMap[selWeek] !== undefined ? weekNoteMap[selWeek] : (slot.note || "");
                           const logKey = `w${selWeek}_d${dIdx}_s${sIdx}`;
                           const logEntry = cp.logs[logKey] || {};
                           return `
@@ -3370,17 +3383,17 @@
                               <td><strong>${slot.muscle}</strong></td>
                               <td>
                                 <input type="number" min="1" max="30" value="${currentSetsVal}"
-                                  onchange="updateCustomSlotSetsForWeek(${dIdx}, ${sIdx}, ${selWeek}, this.value, ${isM2})"
+                                  onchange="updateCustomSlotSetsForWeek(${dIdx}, ${sIdx}, ${selWeek}, this.value)"
                                   class="input" style="padding:4px 6px; font-weight:800; border-color:rgba(250,204,21,0.5);" />
                               </td>
                               <td>
-                                <select onchange="updateCustomSlotFieldForWeek(${dIdx}, ${sIdx}, ${selWeek}, 'method', this.value, ${isM2})" class="select" style="padding:5px 7px;">
-                                  ${TRAINING_METHODS_CATALOG.map(mName => `<option value="${mName}" ${currentMethodVal === mName ? "selected" : ""}>${mName}</option>`).join("")}
+                                <select onchange="updateCustomSlotField(${dIdx}, ${sIdx}, 'method', this.value)" class="select" style="padding:5px 7px;">
+                                  ${TRAINING_METHODS_CATALOG.map(mName => `<option value="${mName}" ${slot.method === mName ? "selected" : ""}>${mName}</option>`).join("")}
                                 </select>
                               </td>
                               <td>
-                                <input type="text" placeholder="Ej: Con pesos controlables bajos..." value="${currentNoteVal}"
-                                  onchange="updateCustomSlotFieldForWeek(${dIdx}, ${sIdx}, ${selWeek}, 'note', this.value, ${isM2})"
+                                <input type="text" placeholder="Ej: Con pesos bajos, pausa 45s..." value="${slot.note || ""}"
+                                  onchange="updateCustomSlotField(${dIdx}, ${sIdx}, 'note', this.value)"
                                   class="input" style="padding:5px 8px;" />
                               </td>
                               <td style="text-align:center;">
@@ -3400,37 +3413,9 @@
       `;
     }
 
-    window.applyGenderBaseRoutine = function(genderCode) {
+    window.updateCustomSlotSetsForWeek = function(dayIdx, slotIdx, weekNum, val) {
       const st = getActiveStudent();
-      st.customPlan = buildGenderBaseRoutinePlan(genderCode || st.sexo || "M");
-      saveDB();
-      renderAll();
-      showToast(genderCode === "F"
-        ? "✓ Rutina Base Mujer aplicada (10 músculos · Sem 1-4 FB / Sem 5-8 2 días)"
-        : "✓ Rutina Base Hombre aplicada (9 músculos sin glúteos · Sem 1-4 FB / Sem 5-8 2 días)");
-    };
-
-    window.setAllSlotsMethodForWeek = function(weekNum, methodName) {
-      const st = getActiveStudent();
-      ensureStudentCustomPlan(st);
-      const cp = st.customPlan;
-      const targetDays = weekNum >= 5 && Array.isArray(cp.month2Days) ? cp.month2Days : cp.days;
-      targetDays.forEach(d => {
-        d.slots.forEach(s => {
-          if (!s.weeklyMethods) s.weeklyMethods = {};
-          s.weeklyMethods[weekNum] = methodName;
-          s.method = methodName;
-        });
-      });
-      saveDB();
-      renderAll();
-      showToast(`✓ Semana ${weekNum} cambiada a ${methodName}`);
-    };
-
-    window.updateCustomSlotSetsForWeek = function(dayIdx, slotIdx, weekNum, val, isM2 = false) {
-      const st = getActiveStudent();
-      const targetDays = isM2 && Array.isArray(st.customPlan.month2Days) ? st.customPlan.month2Days : st.customPlan.days;
-      const slot = targetDays[dayIdx]?.slots[slotIdx];
+      const slot = st.customPlan.days[dayIdx]?.slots[slotIdx];
       if (!slot) return;
       const parsed = Math.max(1, parseInt(val, 10) || 1);
       if (!slot.weeklySets) slot.weeklySets = {};
@@ -3438,88 +3423,6 @@
       slot.sets = parsed;
       saveDB();
       showToast(`✓ Series Semana ${weekNum} actualizadas (${parsed})`);
-    };
-
-    window.updateCustomSlotFieldForWeek = function(dayIdx, slotIdx, weekNum, field, val, isM2 = false) {
-      const st = getActiveStudent();
-      const targetDays = isM2 && Array.isArray(st.customPlan.month2Days) ? st.customPlan.month2Days : st.customPlan.days;
-      const slot = targetDays[dayIdx]?.slots[slotIdx];
-      if (!slot) return;
-      if (field === "method") {
-        if (!slot.weeklyMethods) slot.weeklyMethods = {};
-        slot.weeklyMethods[weekNum] = val;
-        slot.method = val;
-      } else if (field === "note") {
-        if (!slot.weeklyNotes) slot.weeklyNotes = {};
-        slot.weeklyNotes[weekNum] = val;
-        slot.note = val;
-      } else {
-        slot[field] = val;
-      }
-      saveDB();
-    };
-
-    window.applyStandard4MonthPyramid = function(templateNum) {
-      const st = getActiveStudent();
-      ensureStudentCustomPlan(st);
-      const cp = st.customPlan;
-      delete cp.month2Days;
-      const planFreq = ["1", "2", "3", "4"].includes(String(st.plan?.freq)) ? String(st.plan.freq) : cp.freq;
-
-      cp.freq = planFreq;
-      cp.durationWeeks = 16;
-      cp.selectedWeek = 1;
-
-      if (templateNum === 1) {
-        cp.weeklyPhases = [
-          "p1_f1", "p1_f1", "p1_f1", "p1_f1",
-          "p1_f2", "p1_f2", "p1_f2", "p1_f2",
-          "p1_f3", "p1_f3", "p1_f3", "p1_f3",
-          "p1_f4", "p1_f4", "p1_f4", "p1_f4"
-        ];
-        cp.days = buildDefaultCustomDays(planFreq, st.sexo || 'M').map(d => ({
-          ...d,
-          slots: d.slots.map(s => ({
-            ...s,
-            method: "Piramidales",
-            sets: planFreq === "1" ? 4 : 12,
-            weeklySets: {
-              1: 3, 2: 4, 3: 4, 4: 4,
-              5: 8, 6: 8, 7: 8, 8: 8,
-              9: 12, 10: 12, 11: 12, 12: 12,
-              13: 16, 14: 16, 15: 16, 16: 16
-            },
-            note: "Progresión Pirámide I (40% → 100%)"
-          }))
-        }));
-        showToast("✓ Rutina Estándar 1 (Pirámide I · 4 Meses) aplicada");
-      } else {
-        cp.weeklyPhases = [
-          "p1_f1", "p1_f1", "p1_f2", "p1_f2",
-          "p1_f3", "p1_f3", "p2_f1", "p2_f1",
-          "p2_f1", "p2_f1", "p2_f1", "p2_f1",
-          "p2_f2", "p2_f2", "p2_f2", "p2_f2"
-        ];
-        cp.days = buildDefaultCustomDays(planFreq, st.sexo || 'M').map(d => ({
-          ...d,
-          slots: d.slots.map(s => ({
-            ...s,
-            method: "Superseries",
-            sets: planFreq === "1" ? 4 : 12,
-            weeklySets: {
-              1: 4, 2: 4, 3: 6, 4: 6,
-              5: 9, 6: 9, 7: 12, 8: 12,
-              9: 12, 10: 14, 11: 14, 12: 14,
-              13: 15, 14: 15, 15: 16, 16: 16
-            },
-            note: "Pirámide II · Superseries densidad (<120 lpm)"
-          }))
-        }));
-        showToast("✓ Rutina Estándar 2 (Pirámide II · 4 Meses) aplicada");
-      }
-
-      saveDB();
-      renderAll();
     };
 
     window.copyCustomRoutineToStudent = function() {
@@ -3562,8 +3465,7 @@
       lines.push(`\n━━━━━━━━━━━━━━━━━━━━━━`);
       lines.push(`🏋️ *ESTRUCTURA DE ENTRENAMIENTO POR DÍA:*`);
 
-      const daysToReport = (cp.selectedWeek >= 5 && Array.isArray(cp.month2Days)) ? cp.month2Days : cp.days;
-      daysToReport.forEach(d => {
+      cp.days.forEach(d => {
         lines.push(`\n📌 *${d.title.toUpperCase()}*`);
         d.slots.forEach(s => {
           const weekSetsMap = s.weeklySets || {};
@@ -3590,8 +3492,7 @@
       const st = getActiveStudent();
       ensureStudentCustomPlan(st);
       st.customPlan.freq = String(newFreq);
-      delete st.customPlan.month2Days;
-      st.customPlan.days = buildDefaultCustomDays(newFreq, st.sexo || "M");
+      st.customPlan.days = buildDefaultCustomDays(newFreq);
       saveDB();
       renderAll();
       showToast(`✓ Rutina configurada a ${newFreq} día(s) por semana`);
@@ -3625,20 +3526,19 @@
       showToast("✓ Fase semanal actualizada");
     };
 
-    window.updateCustomDayTitle = function(dayIdx, title, isM2 = false) {
+    window.updateCustomDayTitle = function(dayIdx, title) {
       const st = getActiveStudent();
-      const targetDays = isM2 && Array.isArray(st.customPlan.month2Days) ? st.customPlan.month2Days : st.customPlan.days;
-      if (targetDays[dayIdx]) targetDays[dayIdx].title = title;
+      st.customPlan.days[dayIdx].title = title;
       saveDB();
     };
 
-    window.toggleDayMuscle = function(dayIdx, muscle, isM2 = false) {
+    window.toggleDayMuscle = function(dayIdx, muscle) {
       const st = getActiveStudent();
       const cp = st.customPlan;
       const freq = String(cp.freq);
-      const maxQuota = isM2 ? 5 : (freq === "1" ? 10 : freq === "2" ? 5 : freq === "3" ? 4 : 3);
-      const targetDays = isM2 && Array.isArray(cp.month2Days) ? cp.month2Days : cp.days;
-      const day = targetDays[dayIdx];
+      if (freq === "1") return;
+      const maxQuota = freq === "2" ? 4 : freq === "3" ? 3 : 2;
+      const day = cp.days[dayIdx];
       const existingIdx = day.slots.findIndex(s => s.muscle === muscle);
 
       if (existingIdx >= 0) {
@@ -3649,11 +3549,10 @@
         day.slots.splice(existingIdx, 1);
       } else {
         if (day.slots.length >= maxQuota) {
-          showToast(`⚠️ Máximo ${maxQuota} músculos por día`);
+          showToast(`⚠️ Máximo ${maxQuota} músculos por día en rutina de ${freq} días`);
           return;
         }
-        const defaultSets = (freq === "1" || isM2) ? 4 : 12;
-        day.slots.push({ muscle, sets: defaultSets, method: "Series Planas", note: "" });
+        day.slots.push({ muscle, sets: 12, method: "Series Planas", note: "" });
       }
       saveDB();
       renderAll();
@@ -3664,6 +3563,13 @@
       const slot = st.customPlan.days[dayIdx]?.slots[slotIdx];
       if (!slot) return;
       slot[field] = field === "sets" ? (parseInt(val, 10) || 1) : val;
+      saveDB();
+    };
+
+    window.updateCustomSlotLog = function(logKey, field, val) {
+      const st = getActiveStudent();
+      if (!st.customPlan.logs[logKey]) st.customPlan.logs[logKey] = {};
+      st.customPlan.logs[logKey][field] = val;
       saveDB();
     };
 
@@ -3693,16 +3599,13 @@
         `━━━━━━━━━━━━━━━━━━━━━━`
       ];
 
-      const activeDaysForWeek = (selWeek >= 5 && Array.isArray(cp.month2Days)) ? cp.month2Days : cp.days;
-      activeDaysForWeek.forEach(d => {
+      cp.days.forEach(d => {
         lines.push(`\n📌 *${d.title.toUpperCase()}*`);
         d.slots.forEach(s => {
           const sets = (s.weeklySets && s.weeklySets[selWeek] !== undefined)
             ? s.weeklySets[selWeek]
             : (Number(s.sets) || (isOneDay ? defaultOneDaySets : 12));
-          const method = (s.weeklyMethods && s.weeklyMethods[selWeek] !== undefined) ? s.weeklyMethods[selWeek] : s.method;
-          const note = (s.weeklyNotes && s.weeklyNotes[selWeek] !== undefined) ? s.weeklyNotes[selWeek] : s.note;
-          lines.push(`• *${s.muscle}:* ${sets} series (${method})${note ? ` — _${note}_` : ""}`);
+          lines.push(`• *${s.muscle}:* ${sets} series (${s.method})${s.note ? ` — _${s.note}_` : ""}`);
         });
       });
 
@@ -3715,10 +3618,8 @@
     };
 
     // =========================================================================
-    // IMPORTADOR EXCEL (.XLS / .XLSX / .CSV)
+    // IMPORTADOR EXCEL (.XLS / .XLSX / .CSV) · ÚLTIMA EVALUACIÓN POR ALUMNO
     // =========================================================================
-    let importedAttendanceRecords = [];
-
     function normalizeColText(str) {
       return String(str || "")
         .toLowerCase()
@@ -3761,7 +3662,7 @@
 
     window.openExcelImportModal = function() {
       document.getElementById("excelImportModal").classList.remove("hidden");
-      if (importedExcelRecords.length > 0 || importedAttendanceRecords.length > 0) {
+      if (importedExcelRecords.length > 0) {
         document.getElementById("excelSearchSection").style.display = "flex";
         renderExcelStudentMatches();
       }
@@ -3784,6 +3685,7 @@
         const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
         if (!rows || rows.length < 10) return;
 
+        // 1. Detectar si la hoja tiene el formato de ficha vertical de Full Gym
         let isVerticalFicha = false;
         let studentName = cleanSheetName;
         let sexo = "M";
@@ -3838,6 +3740,7 @@
           }
         }
 
+        // 2. Si es ficha vertical, recorrer columnas hacia la derecha (C, D, E...) para extraer cada evaluación
         if (isVerticalFicha && (rowIndices.peso !== undefined || rowIndices.cintura !== undefined || rowIndices.biceps !== undefined)) {
           const maxCols = rows.reduce((max, r) => Math.max(max, r.length), 0);
           let evalCount = 0;
@@ -3928,266 +3831,79 @@
       return Array.from(recordsByStudent.values());
     }
 
-    function extractAttendanceRecordsFromWorkbook(workbook) {
-      const recordsByStudent = new Map();
-
-      workbook.SheetNames.forEach(sheetName => {
-        const sheet = workbook.Sheets[sheetName];
-        if (!sheet) return;
-        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-        if (!rows || rows.length < 2) return;
-
-        let headerRowIdx = -1;
-        let colName = -1;
-        let colStart = -1;
-        let colPlan = -1;
-        let colAsistencia = -1;
-
-        for (let r = 0; r < Math.min(25, rows.length); r++) {
-          const row = rows[r];
-          if (!row) continue;
-          let foundName = -1, foundStart = -1, foundPlan = -1, foundAsis = -1;
-          for (let c = 0; c < row.length; c++) {
-            const txt = normalizeColText(row[c]);
-            if (!txt) continue;
-            if (foundName === -1 && (txt.includes("nombre") || txt.includes("alumno") || txt.includes("cliente") || txt.includes("socio") || txt === "user")) foundName = c;
-            if (foundStart === -1 && (txt.includes("inicio") || txt.includes("contrat") || txt.includes("fecha") || txt.includes("ingreso") || txt.includes("mes") || txt.includes("renov"))) foundStart = c;
-            if (foundPlan === -1 && (txt.includes("plan") || txt.includes("clase") || txt.includes("mensual") || txt.includes("dias") || txt.includes("frecuencia") || txt.includes("paquete"))) foundPlan = c;
-            if (foundAsis === -1 && (txt.includes("asist") || txt.includes("tomada") || txt.includes("realiz") || txt.includes("usada") || txt.includes("consum") || txt.includes("present"))) foundAsis = c;
-          }
-          if (foundName !== -1 && (foundPlan !== -1 || foundAsis !== -1 || foundStart !== -1)) {
-            headerRowIdx = r;
-            colName = foundName;
-            colStart = foundStart;
-            colPlan = foundPlan;
-            colAsistencia = foundAsis;
-            break;
-          }
-        }
-
-        if (headerRowIdx === -1) return;
-
-        for (let r = headerRowIdx + 1; r < rows.length; r++) {
-          const row = rows[r];
-          if (!row) continue;
-          const rawName = String(row[colName] || "").trim();
-          if (!rawName || rawName.length < 2) continue;
-          const normName = normalizeColText(rawName);
-          if (normName === "total" || normName === "totales" || normName.includes("resumen") || normName === "nombre") continue;
-
-          const rawStart = colStart !== -1 ? row[colStart] : "";
-          const startDate = rawStart ? parseExcelDateVal(rawStart) : getTodayISO();
-
-          let planTotalClasses = 12;
-          let freqGuess = "3";
-          if (colPlan !== -1) {
-            const rawPlanStr = String(row[colPlan] || "").trim();
-            const parsedNum = parseNum(rawPlanStr);
-            if (parsedNum && parsedNum > 0) {
-              if (parsedNum <= 5) {
-                freqGuess = String(Math.round(parsedNum));
-                planTotalClasses = getPlanMonthlyClasses(freqGuess);
-              } else {
-                planTotalClasses = Math.round(parsedNum);
-                if (planTotalClasses <= 9) freqGuess = "2";
-                else if (planTotalClasses <= 13) freqGuess = "3";
-                else if (planTotalClasses <= 18) freqGuess = "4";
-                else freqGuess = "5";
-              }
-            }
-          }
-
-          let attended = 0;
-          if (colAsistencia !== -1) {
-            const rawAsis = parseNum(row[colAsistencia]);
-            if (rawAsis !== null && rawAsis >= 0) attended = Math.round(rawAsis);
-          }
-
-          const remaining = Math.max(0, planTotalClasses - attended);
-
-          recordsByStudent.set(normName, {
-            isAttendance: true,
-            nombre: rawName,
-            startDate,
-            renewalDate: addOneCalendarMonth(startDate),
-            planTotalClasses,
-            freq: freqGuess,
-            attended,
-            remaining,
-            sheetName
-          });
-        }
-      });
-
-      return Array.from(recordsByStudent.values());
-    }
-
-    window.handleExcelFileUpload = async function(event) {
-      const files = Array.from(event.target.files || []);
+    window.handleExcelFileUpload = function(event) {
+      const file = event.target.files?.[0];
       const statusEl = document.getElementById("excelLoadStatus");
-      if (files.length === 0) return;
+      if (!file) return;
 
       if (typeof XLSX === "undefined") {
         statusEl.innerHTML = `<span style="color:#fda4af;">⚠️ No se pudo cargar el lector Excel. Verifica conexión a internet.</span>`;
         return;
       }
 
-      statusEl.textContent = `Leyendo ${files.length} archivo(s)...`;
-      let newAttendance = [];
-      let newEvaluations = [];
-
-      const readFileAsArrayBuffer = (file) => new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target.result);
-        reader.onerror = () => reject(new Error(`No se pudo leer ${file.name}`));
-        reader.readAsArrayBuffer(file);
-      });
-
-      try {
-        for (const file of files) {
-          const buf = await readFileAsArrayBuffer(file);
-          const data = new Uint8Array(buf);
+      statusEl.textContent = `Leyendo "${file.name}"...`;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: "array", cellDates: true });
-          const att = extractAttendanceRecordsFromWorkbook(workbook);
-          const evs = extractRecordsFromWorkbook(workbook);
-          if (att.length > 0) newAttendance = newAttendance.concat(att);
-          if (evs.length > 0) newEvaluations = newEvaluations.concat(evs);
-        }
+          importedExcelRecords = extractRecordsFromWorkbook(workbook);
 
-        if (newAttendance.length > 0) importedAttendanceRecords = newAttendance;
-        if (newEvaluations.length > 0) importedExcelRecords = newEvaluations;
-
-        if (newAttendance.length > 0 || newEvaluations.length > 0) {
-          const parts = [];
-          if (newAttendance.length > 0) parts.push(`<strong>${newAttendance.length}</strong> de Asistencia (Inicio, Plan y Tomadas)`);
-          if (newEvaluations.length > 0) parts.push(`<strong>${newEvaluations.length}</strong> de Evaluaciones (pliegues y perímetros)`);
-          statusEl.innerHTML = `<span style="color:#6ee7b7;">✓ Detectados: ${parts.join(" y ")}.</span>`;
-          document.getElementById("excelSearchSection").style.display = "flex";
-          renderExcelStudentMatches();
-        } else {
-          statusEl.innerHTML = `<span style="color:#fda4af;">No se detectaron columnas de evaluaciones ni de asistencia en los archivos seleccionados.</span>`;
-          document.getElementById("excelSearchSection").style.display = "none";
+          if (importedExcelRecords.length === 0) {
+            statusEl.innerHTML = `<span style="color:#fda4af;">No se detectaron filas de evaluaciones en las hojas del archivo.</span>`;
+            document.getElementById("excelSearchSection").style.display = "none";
+          } else {
+            statusEl.innerHTML = `<span style="color:#6ee7b7;">✓ Se encontraron <strong>${importedExcelRecords.length} alumno(s)</strong> en "${file.name}" con sus últimas mediciones.</span>`;
+            document.getElementById("excelSearchSection").style.display = "flex";
+            renderExcelStudentMatches();
+          }
+        } catch (err) {
+          statusEl.innerHTML = `<span style="color:#fda4af;">Error al procesar la planilla: ${err.message}</span>`;
         }
-      } catch (err) {
-        statusEl.innerHTML = `<span style="color:#fda4af;">Error al procesar la planilla: ${err.message}</span>`;
-      }
+      };
+      reader.readAsArrayBuffer(file);
     };
 
     window.renderExcelStudentMatches = function() {
       const container = document.getElementById("excelMatchesContainer");
       if (!container) return;
       const q = normalizeColText(document.getElementById("excelStudentFilterInput")?.value || "");
+      const matches = q
+        ? importedExcelRecords.filter(rec => normalizeColText(rec.nombre).includes(q))
+        : importedExcelRecords;
 
-      const mergedMap = new Map();
-
-      importedExcelRecords.forEach((rec, idx) => {
-        const key = normalizeColText(rec.nombre);
-        if (!q || key.includes(q)) {
-          mergedMap.set(key, { key, nombre: rec.nombre, evalRec: rec, evalIdx: idx, attRec: null, attIdx: -1 });
-        }
-      });
-
-      importedAttendanceRecords.forEach((rec, idx) => {
-        const key = normalizeColText(rec.nombre);
-        if (!q || key.includes(q)) {
-          if (mergedMap.has(key)) {
-            const entry = mergedMap.get(key);
-            entry.attRec = rec;
-            entry.attIdx = idx;
-          } else {
-            mergedMap.set(key, { key, nombre: rec.nombre, evalRec: null, evalIdx: -1, attRec: rec, attIdx: idx });
-          }
-        }
-      });
-
-      const list = Array.from(mergedMap.values());
-      if (list.length === 0) {
+      if (matches.length === 0) {
         container.innerHTML = `<p style="font-size:12px; color:var(--text-muted); margin:4px 0;">Sin coincidencias para "${q}".</p>`;
         return;
       }
 
-      container.innerHTML = list.map(entry => {
-        const hasEval = !!entry.evalRec;
-        const hasAtt = !!entry.attRec;
-        const attInfo = hasAtt
-          ? `<div style="font-size:11px; color:var(--sky); margin-top:3px;">
-               📅 Inicio de mes: <strong>${entry.attRec.startDate}</strong> ·
-               Plan: <strong>${entry.attRec.planTotalClasses} clases</strong> ·
-               Asistencia tomada: <strong>${entry.attRec.attended}</strong> ·
-               Quedan: <strong style="color:#6ee7b7;">${entry.attRec.remaining} clase(s)</strong>
-             </div>`
-          : "";
-        const evalInfo = hasEval
-          ? `<div style="font-size:11px; color:var(--text-main); margin-top:2px;">
-               📊 Última Eval (${entry.evalRec.lastDate}): <strong>${entry.evalRec.peso} kg</strong> ·
-               Cint: ${entry.evalRec.cintura}cm · Cad: ${entry.evalRec.cadera}cm (${entry.evalRec.evalCount} reg.)
-             </div>`
-          : "";
-
+      container.innerHTML = matches.map((rec, idx) => {
+        const origIndex = importedExcelRecords.indexOf(rec);
+        const comp = calcBodyComposition(rec, rec);
         return `
           <div class="card-inner" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-color:rgba(250,204,21,0.35);">
             <div>
-              <strong style="color:var(--amber-light); font-size:13px;">${entry.nombre}</strong>
-              ${hasAtt ? `<span class="badge badge-sky" style="margin-left:4px;">Asistencia</span>` : ""}
-              ${hasEval ? `<span class="badge badge-blue" style="margin-left:4px;">Evaluación</span>` : ""}
-              ${attInfo}
-              ${evalInfo}
+              <strong style="color:var(--amber-light); font-size:13px;">${rec.nombre}</strong>
+              <span class="badge badge-blue" style="margin-left:4px;">${rec.sexo === "F" ? "Mujer" : "Hombre"} · ${rec.edad}a</span>
+              <div style="font-size:11px; color:var(--text-main); margin-top:2px;">
+                Última Eval (${rec.lastDate}): <strong>${rec.peso} kg</strong> · Cint: ${rec.cintura}cm · Cad: ${rec.cadera}cm · Pliegues: ${rec.biceps}/${rec.triceps}/${rec.subescapular}/${rec.suprailiaco}mm
+              </div>
+              <div style="font-size:10.5px; color:#6ee7b7;">
+                Cálculo auto: % Grasa <strong>${comp.fatPct}%</strong> · Masa Musc: <strong>${comp.muscleKg} kg</strong> (${rec.evalCount} reg. en planilla)
+              </div>
             </div>
             <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              ${hasAtt && !hasEval ? `
-                <button type="button" onclick="applyAttendanceToNewOrExisting(${entry.attIdx}, false)" class="btn btn-amber btn-sm">+ Aplicar a Alumno</button>
-                <button type="button" onclick="applyAttendanceToNewOrExisting(${entry.attIdx}, true)" class="btn btn-emerald btn-sm">↻ Actualizar Ficha Activa</button>
-              ` : ""}
-              ${hasEval ? `
-                <button type="button" onclick="applyExcelRecordAsNewStudent(${entry.evalIdx}, ${entry.attIdx})" class="btn btn-amber btn-sm">+ Crear Alumno</button>
-                <button type="button" onclick="applyExcelRecordToActiveStudent(${entry.evalIdx}, ${entry.attIdx})" class="btn btn-emerald btn-sm">↻ Actualizar Ficha Activa</button>
-              ` : ""}
+              <button type="button" onclick="applyExcelRecordAsNewStudent(${origIndex})" class="btn btn-amber btn-sm">+ Crear Alumno (1 Eval.)</button>
+              <button type="button" onclick="applyExcelRecordToActiveStudent(${origIndex})" class="btn btn-emerald btn-sm">↻ Actualizar Ficha Activa (1 Eval.)</button>
             </div>
           </div>
         `;
       }).join("");
     };
 
-    function applyAttendanceFieldsToStudent(st, attRec) {
-      if (!st || !attRec) return;
-      if (!st.plan) st.plan = {};
-      st.plan.startDate = attRec.startDate || st.plan.startDate || getTodayISO();
-      st.plan.renewalDate = addOneCalendarMonth(st.plan.startDate);
-      st.plan.freq = attRec.freq || st.plan.freq || "3";
-      st.plan.customTotalClasses = Number(attRec.planTotalClasses) || getPlanMonthlyClasses(st.plan.freq);
-      st.plan.importedAttended = Math.max(0, Number(attRec.attended) || 0);
-      st.plan.price = st.plan.price || getDefaultPlanPrice(st.plan.freq);
-    }
-
-    window.applyAttendanceToNewOrExisting = function(attIdx, toActiveOnly = false) {
-      const attRec = importedAttendanceRecords[attIdx];
-      if (!attRec) return;
-
-      let target = toActiveOnly
-        ? getActiveStudent()
-        : db.students.find(s => normalizeColText(s.nombre) === normalizeColText(attRec.nombre));
-
-      if (!target) {
-        target = createDefaultStudent({
-          nombre: attRec.nombre,
-          trainerId: db.trainers[0]?.id || DEFAULT_TRAINER.id,
-          freq: attRec.freq || "3",
-          planStart: attRec.startDate || getTodayISO()
-        });
-        db.students.push(target);
-      }
-
-      applyAttendanceFieldsToStudent(target, attRec);
-      db.activeStudentId = target.id;
-      saveDB();
-      closeExcelImportModal();
-      renderAll();
-      showToast(`✓ Asistencia cargada para "${target.nombre}": ${attRec.attended}/${attRec.planTotalClasses} (Quedan ${attRec.remaining})`);
-    };
-
     window.importAllExcelRecords = function(replaceExisting = false) {
-      if (importedExcelRecords.length === 0 && importedAttendanceRecords.length === 0) {
-        showToast("⚠️ Primero selecciona una o ambas planillas Excel");
+      if (!importedExcelRecords || importedExcelRecords.length === 0) {
+        showToast("⚠️ Primero selecciona una planilla Excel");
         return;
       }
 
@@ -4199,7 +3915,6 @@
       let added = 0;
       let updated = 0;
 
-      // 1. Importar Evaluaciones
       importedExcelRecords.forEach((rec, idx) => {
         const evalsList = (Array.isArray(rec.allEvals) && rec.allEvals.length > 0)
           ? rec.allEvals.map((ev, eIdx) => ({
@@ -4252,42 +3967,21 @@
         }
       });
 
-      // 2. Importar y fusionar Asistencia (Inicio de mes, Plan total y Clases tomadas)
-      let attApplied = 0;
-      importedAttendanceRecords.forEach((attRec, idx) => {
-        let existing = db.students.find(s => normalizeColText(s.nombre) === normalizeColText(attRec.nombre));
-        if (!existing) {
-          existing = createDefaultStudent({
-            nombre: attRec.nombre,
-            trainerId: db.trainers[0]?.id || DEFAULT_TRAINER.id,
-            freq: attRec.freq || "3",
-            planStart: attRec.startDate || getTodayISO()
-          });
-          existing.id = `st_att_${Date.now()}_${idx}`;
-          db.students.push(existing);
-          added++;
-        } else {
-          updated++;
-        }
-        applyAttendanceFieldsToStudent(existing, attRec);
-        attApplied++;
-      });
-
       if (db.students.length > 0) {
         db.activeStudentId = db.students[0].id;
       }
 
       saveDB();
       closeExcelImportModal();
+      closeStudentModal();
       renderAll();
-      showToast(`✓ Importación lista: ${added} nuevos, ${updated} actualizados (${attApplied} con asistencia)`);
+      showToast(`✓ Importación masiva lista: ${added} nuevos, ${updated} actualizados`);
     };
 
-    window.applyExcelRecordAsNewStudent = function(evalIdx, attIdx = -1) {
-      const rec = importedExcelRecords[evalIdx];
+    window.applyExcelRecordAsNewStudent = function(recIdx) {
+      const rec = importedExcelRecords[recIdx];
       if (!rec) return;
 
-      const attRec = attIdx >= 0 ? importedAttendanceRecords[attIdx] : null;
       const newSt = createDefaultStudent({
         nombre: rec.nombre,
         phone: rec.phone || "",
@@ -4302,57 +3996,500 @@
         triceps: rec.triceps,
         subescapular: rec.subescapular,
         suprailiaco: rec.suprailiaco,
-        freq: attRec ? attRec.freq : "3",
-        planStart: attRec ? attRec.startDate : (rec.lastDate || getTodayISO())
+        planStart: rec.lastDate || getTodayISO()
       });
-      newSt.evaluations = (Array.isArray(rec.allEvals) && rec.allEvals.length > 0)
-        ? rec.allEvals.map((ev, i) => ({ id: `ev_xls_${Date.now()}_${i}`, ...ev }))
-        : [{
-            id: "ev_xls_" + Date.now(),
-            date: rec.lastDate || getTodayISO(),
-            label: "Última Evaluación (Planilla Full Gym)",
-            peso: rec.peso, cintura: rec.cintura, cadera: rec.cadera,
-            biceps: rec.biceps, triceps: rec.triceps,
-            subescapular: rec.subescapular, suprailiaco: rec.suprailiaco
-          }];
-      if (attRec) applyAttendanceFieldsToStudent(newSt, attRec);
+      newSt.evaluations = [
+        {
+          id: "ev_xls_" + Date.now(),
+          date: rec.lastDate || getTodayISO(),
+          label: "Última Evaluación (Planilla Full Gym)",
+          peso: rec.peso,
+          cintura: rec.cintura,
+          cadera: rec.cadera,
+          biceps: rec.biceps,
+          triceps: rec.triceps,
+          subescapular: rec.subescapular,
+          suprailiaco: rec.suprailiaco
+        }
+      ];
 
       db.students.push(newSt);
       db.activeStudentId = newSt.id;
       saveDB();
       closeExcelImportModal();
+      closeStudentModal();
       renderAll();
-      showToast(`✓ Alumno "${rec.nombre}" creado${attRec ? ` (Quedan ${attRec.remaining} clases)` : ""}`);
+      showToast(`✓ Alumno "${rec.nombre}" creado con su última evaluación`);
     };
 
-    window.applyExcelRecordToActiveStudent = function(evalIdx, attIdx = -1) {
-      const rec = importedExcelRecords[evalIdx];
+    window.applyExcelRecordToActiveStudent = function(recIdx) {
+      const rec = importedExcelRecords[recIdx];
       const st = getActiveStudent();
       if (!rec || !st) return;
 
-      const attRec = attIdx >= 0 ? importedAttendanceRecords[attIdx] : null;
       st.nombre = rec.nombre;
       if (rec.phone) st.phone = rec.phone;
       st.sexo = rec.sexo || st.sexo;
       st.edad = rec.edad || st.edad;
       st.estatura = rec.estatura || st.estatura;
       st.peso = rec.peso;
-      st.evaluations = (Array.isArray(rec.allEvals) && rec.allEvals.length > 0)
-        ? rec.allEvals.map((ev, i) => ({ id: `ev_xls_${Date.now()}_${i}`, ...ev }))
-        : [{
-            id: "ev_xls_" + Date.now(),
-            date: rec.lastDate || getTodayISO(),
-            label: "Última Evaluación (Planilla Full Gym)",
-            peso: rec.peso, cintura: rec.cintura, cadera: rec.cadera,
-            biceps: rec.biceps, triceps: rec.triceps,
-            subescapular: rec.subescapular, suprailiaco: rec.suprailiaco
-          }];
-      if (attRec) applyAttendanceFieldsToStudent(st, attRec);
+      st.evaluations = [
+        {
+          id: "ev_xls_" + Date.now(),
+          date: rec.lastDate || getTodayISO(),
+          label: "Última Evaluación (Planilla Full Gym)",
+          peso: rec.peso,
+          cintura: rec.cintura,
+          cadera: rec.cadera,
+          biceps: rec.biceps,
+          triceps: rec.triceps,
+          subescapular: rec.subescapular,
+          suprailiaco: rec.suprailiaco
+        }
+      ];
 
       saveDB();
       closeExcelImportModal();
+      closeStudentModal();
       renderAll();
-      showToast(`✓ Ficha actualizada${attRec ? ` (Asistencia: ${attRec.attended}/${attRec.planTotalClasses})` : ""}`);
+      showToast(`✓ Ficha actualizada con 1 evaluación de "${rec.nombre}"`);
+    };
+
+    // =========================================================================
+    // MODALS: STUDENT CRUD, TRAINERS CRUD, EVALUATIONS, COMPARATIVE REPORT & BILLING
+    // =========================================================================
+    function populateTrainerSelect(selectedTrainerId) {
+      const sel = document.getElementById("stTrainerInput");
+      if (!sel) return;
+      sel.innerHTML = db.trainers.map(t =>
+        `<option value="${t.id}" ${t.id === selectedTrainerId ? "selected" : ""}>${t.nombre}${t.rut ? " (" + t.rut + ")" : ""}</option>`
+      ).join("");
+    }
+
+    window.openTrainersModal = function() {
+      renderTrainersList();
+      document.getElementById("trainersModal").classList.remove("hidden");
+    };
+
+    window.closeTrainersModal = function() {
+      document.getElementById("trainersModal").classList.add("hidden");
+    };
+
+    function renderTrainersList() {
+      const container = document.getElementById("trainersListContainer");
+      if (!container) return;
+      container.innerHTML = db.trainers.map(t => {
+        const assignedCount = db.students.filter(s => s.trainerId === t.id).length;
+        const isDefault = t.id === DEFAULT_TRAINER.id;
+        return `
+          <div class="card-inner" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <strong>${t.nombre}</strong> ${isDefault ? `<span class="badge badge-amber">Titular</span>` : ""}
+              <div style="font-size:11px; color:var(--text-muted);">${t.rut ? "RUT: " + t.rut + " · " : ""}${t.especialidad || "Personal Trainer"} · <strong>${assignedCount} alumno(s)</strong></div>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <button type="button" onclick="assignTrainerToActiveStudent('${t.id}'); closeTrainersModal();" class="btn btn-emerald btn-sm">Asignar a Alumno Activo</button>
+              ${!isDefault ? `<button type="button" onclick="deleteTrainer('${t.id}')" class="btn btn-danger btn-sm">🗑</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.addNewTrainerForm = function(e) {
+      e.preventDefault();
+      const nombre = document.getElementById("trNameInput").value.trim();
+      const rut = document.getElementById("trRutInput").value.trim();
+      const especialidad = document.getElementById("trSpecInput").value.trim() || "Personal Trainer";
+      if (!nombre) return;
+
+      const newTr = {
+        id: "tr_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        nombre,
+        rut,
+        especialidad
+      };
+      db.trainers.push(newTr);
+      saveDB();
+      document.getElementById("trNameInput").value = "";
+      document.getElementById("trRutInput").value = "";
+      populateTrainerSelect(newTr.id);
+      renderTrainersList();
+      renderAll();
+      showToast(`✓ Entrenador ${nombre} registrado`);
+    };
+
+    window.deleteTrainer = function(trainerId) {
+      if (trainerId === DEFAULT_TRAINER.id || db.trainers.length <= 1) return;
+      db.trainers = db.trainers.filter(t => t.id !== trainerId);
+      const fallbackId = db.trainers[0].id;
+      db.students.forEach(s => {
+        if (s.trainerId === trainerId) s.trainerId = fallbackId;
+      });
+      saveDB();
+      populateTrainerSelect(fallbackId);
+      renderTrainersList();
+      renderAll();
+      showToast("✓ Entrenador eliminado");
+    };
+
+    window.onModalPlanFreqChange = function(newFreq) {
+      const priceEl = document.getElementById("stPlanPriceInput");
+      if (priceEl) priceEl.value = getDefaultPlanPrice(newFreq);
+    };
+
+    window.openStudentModal = function(isEdit = false) {
+      const modal = document.getElementById("studentModal");
+      if (isEdit) {
+        const st = getActiveStudent();
+        const initEv = st.evaluations && st.evaluations.length > 0 ? st.evaluations[0] : {};
+        document.getElementById("studentModalTitle").textContent = "Editar Ficha y Mediciones Base";
+        document.getElementById("stIdInput").value = st.id;
+        document.getElementById("stNombreInput").value = st.nombre;
+        document.getElementById("stPhoneInput").value = st.phone || "";
+        populateTrainerSelect(st.trainerId || db.trainers[0].id);
+        document.getElementById("stSexoInput").value = st.sexo || "M";
+        document.getElementById("stEdadInput").value = st.edad || 28;
+        document.getElementById("stEstaturaInput").value = st.estatura || 1.75;
+        document.getElementById("stPesoInput").value = initEv.peso || st.peso || 75;
+        document.getElementById("stCinturaInput").value = initEv.cintura || (st.sexo === "F" ? 75.0 : 83.0);
+        document.getElementById("stCaderaInput").value = initEv.cadera || (st.sexo === "F" ? 98.0 : 97.0);
+        document.getElementById("stBicepsInput").value = initEv.biceps || (st.sexo === "F" ? 10.5 : 7.0);
+        document.getElementById("stTricepsInput").value = initEv.triceps || (st.sexo === "F" ? 17.5 : 12.0);
+        document.getElementById("stSubescInput").value = initEv.subescapular || (st.sexo === "F" ? 16.5 : 15.0);
+        document.getElementById("stSupraInput").value = initEv.suprailiaco || (st.sexo === "F" ? 19.5 : 17.5);
+        document.getElementById("stObjetivoInput").value = st.objetivo || "Salud";
+        document.getElementById("stFcInput").value = st.fcReposo || 68;
+        document.getElementById("stPlanFreqInput").value = st.plan?.freq || "3";
+        document.getElementById("stPlanStartInput").value = st.plan?.startDate || getTodayISO();
+        document.getElementById("stPlanPriceInput").value = st.plan?.price || 85000;
+        document.getElementById("stAntecedentesInput").value = st.antecedentes || "";
+      } else {
+        document.getElementById("studentModalTitle").textContent = "Nuevo Alumno y Evaluación Inicial";
+        document.getElementById("stIdInput").value = "";
+        document.getElementById("stNombreInput").value = "";
+        document.getElementById("stPhoneInput").value = "";
+        populateTrainerSelect(db.trainers[0].id);
+        document.getElementById("stSexoInput").value = "M";
+        document.getElementById("stEdadInput").value = 28;
+        document.getElementById("stEstaturaInput").value = 1.75;
+        document.getElementById("stPesoInput").value = 75.0;
+        document.getElementById("stCinturaInput").value = 83.0;
+        document.getElementById("stCaderaInput").value = 97.0;
+        document.getElementById("stBicepsInput").value = 7.0;
+        document.getElementById("stTricepsInput").value = 12.0;
+        document.getElementById("stSubescInput").value = 15.0;
+        document.getElementById("stSupraInput").value = 17.5;
+        document.getElementById("stObjetivoInput").value = "Salud";
+        document.getElementById("stFcInput").value = 68;
+        document.getElementById("stPlanFreqInput").value = "3";
+        document.getElementById("stPlanStartInput").value = getTodayISO();
+        document.getElementById("stPlanPriceInput").value = 85000;
+        document.getElementById("stAntecedentesInput").value = "";
+      }
+      updateStudentModalAnthroPreview();
+      modal.classList.remove("hidden");
+    };
+
+    window.updateStudentModalAnthroPreview = function() {
+      const box = document.getElementById("stAnthroPreviewBox");
+      if (!box) return;
+      const sexoVal = document.getElementById("stSexoInput").value || "M";
+      const mockStudent = {
+        sexo: sexoVal,
+        edad: parseInt(document.getElementById("stEdadInput").value, 10) || 28,
+        estatura: parseFloat(document.getElementById("stEstaturaInput").value) || 1.75,
+        peso: parseFloat(document.getElementById("stPesoInput").value) || 75.0
+      };
+      const mockEv = {
+        peso: mockStudent.peso,
+        cintura: parseFloat(document.getElementById("stCinturaInput").value) || 83.0,
+        cadera: parseFloat(document.getElementById("stCaderaInput").value) || 97.0,
+        biceps: parseFloat(document.getElementById("stBicepsInput").value) || 7.0,
+        triceps: parseFloat(document.getElementById("stTricepsInput").value) || 12.0,
+        subescapular: parseFloat(document.getElementById("stSubescInput").value) || 15.0,
+        suprailiaco: parseFloat(document.getElementById("stSupraInput").value) || 17.5
+      };
+      const c = calcBodyComposition(mockEv, mockStudent);
+      box.innerHTML = `
+        <div style="font-size:10px; font-weight:800; color:var(--fg-blue-light); text-transform:uppercase; margin-bottom:3px;">
+          Fórmula Activa: ${sexoVal === "F" ? "Femenino (Mujer)" : "Masculino (Hombre)"} · Durnin & Womersley
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; font-size:11.5px;">
+          <span>Σ 4 Pliegues: <strong>${c.sum4} mm</strong></span>
+          <span>% Grasa: <strong style="color:var(--amber-light);">${c.fatPct}%</strong> (${c.fatKg} kg)</span>
+          <span>Peso Magro: <strong>${c.leanKg} kg</strong></span>
+          <span>Masa Muscular: <strong style="color:#6ee7b7;">${c.muscleKg} kg</strong></span>
+          <span>IMC: <strong>${c.bmi}</strong> · ICC: <strong>${c.whr}</strong></span>
+        </div>
+      `;
+    };
+
+    window.closeStudentModal = function() {
+      document.getElementById("studentModal").classList.add("hidden");
+    };
+
+    window.saveStudentForm = function(e) {
+      e.preventDefault();
+      const editId = document.getElementById("stIdInput").value;
+      const nombre = document.getElementById("stNombreInput").value.trim();
+      const phone = document.getElementById("stPhoneInput").value.trim();
+      const trainerId = document.getElementById("stTrainerInput").value || db.trainers[0].id;
+      const sexo = document.getElementById("stSexoInput").value;
+      const edad = parseInt(document.getElementById("stEdadInput").value, 10) || 28;
+      const estatura = parseFloat(document.getElementById("stEstaturaInput").value) || 1.75;
+      const peso = parseFloat(document.getElementById("stPesoInput").value) || 75.0;
+      const cintura = parseFloat(document.getElementById("stCinturaInput").value) || 83.0;
+      const cadera = parseFloat(document.getElementById("stCaderaInput").value) || 97.0;
+      const biceps = parseFloat(document.getElementById("stBicepsInput").value) || 7.0;
+      const triceps = parseFloat(document.getElementById("stTricepsInput").value) || 12.0;
+      const subescapular = parseFloat(document.getElementById("stSubescInput").value) || 15.0;
+      const suprailiaco = parseFloat(document.getElementById("stSupraInput").value) || 17.5;
+      const objetivo = document.getElementById("stObjetivoInput").value;
+      const fcReposo = parseInt(document.getElementById("stFcInput").value, 10) || 68;
+      const freq = document.getElementById("stPlanFreqInput").value;
+      const startDate = document.getElementById("stPlanStartInput").value || getTodayISO();
+      const price = parseInt(document.getElementById("stPlanPriceInput").value, 10) || getDefaultPlanPrice(freq);
+      const antecedentes = document.getElementById("stAntecedentesInput").value.trim();
+
+      if (editId) {
+        const st = db.students.find(s => s.id === editId);
+        if (st) {
+          st.nombre = nombre;
+          st.phone = phone;
+          st.trainerId = trainerId;
+          st.sexo = sexo;
+          st.edad = edad;
+          st.estatura = estatura;
+          st.objetivo = objetivo;
+          st.fcReposo = fcReposo;
+          st.antecedentes = antecedentes;
+          st.plan.freq = freq;
+          st.plan.startDate = startDate;
+          st.plan.renewalDate = addOneCalendarMonth(startDate);
+          st.plan.price = price;
+          if (!Array.isArray(st.evaluations)) st.evaluations = [];
+          if (st.evaluations.length > 0) {
+            st.evaluations[0].peso = peso;
+            st.evaluations[0].cintura = cintura;
+            st.evaluations[0].cadera = cadera;
+            st.evaluations[0].biceps = biceps;
+            st.evaluations[0].triceps = triceps;
+            st.evaluations[0].subescapular = subescapular;
+            st.evaluations[0].suprailiaco = suprailiaco;
+            st.peso = st.evaluations[st.evaluations.length - 1].peso;
+          } else {
+            st.peso = peso;
+            st.evaluations.push({
+              id: "ev_init_" + Date.now(),
+              date: startDate,
+              label: "Evaluación Inicial (Día 1)",
+              peso, cintura, cadera, biceps, triceps, subescapular, suprailiaco
+            });
+          }
+        }
+      } else {
+        const newSt = createDefaultStudent({
+          nombre, phone, trainerId, sexo, edad, estatura, peso,
+          cintura, cadera, biceps, triceps, subescapular, suprailiaco,
+          objetivo, fcReposo, freq, planStart: startDate, price, antecedentes
+        });
+        db.students.push(newSt);
+        db.activeStudentId = newSt.id;
+      }
+
+      saveDB();
+      closeStudentModal();
+      renderAll();
+      const assignedTr = db.trainers.find(t => t.id === trainerId);
+      showToast(`✓ Alumno y mediciones base guardadas (PT: ${assignedTr ? assignedTr.nombre : "Asignado"})`);
+    };
+
+    // Evaluations Modal (Create & Edit)
+    window.openEvalModal = function(editIdx = null) {
+      const st = getActiveStudent();
+      const isEdit = editIdx !== null && editIdx !== undefined && st.evaluations[editIdx];
+      document.getElementById("evEditIndexInput").value = isEdit ? String(editIdx) : "";
+      document.getElementById("evalModalTitle").textContent = isEdit
+        ? `Editar Evaluación: ${st.evaluations[editIdx].label}`
+        : "Nueva Evaluación Antropométrica";
+
+      if (isEdit) {
+        const ev = st.evaluations[editIdx];
+        document.getElementById("evDateInput").value = ev.date || getTodayISO();
+        document.getElementById("evLabelInput").value = ev.label || `Control N° ${editIdx + 1}`;
+        document.getElementById("evPesoInput").value = ev.peso;
+        document.getElementById("evCinturaInput").value = ev.cintura;
+        document.getElementById("evCaderaInput").value = ev.cadera;
+        document.getElementById("evBicepsInput").value = ev.biceps;
+        document.getElementById("evTricepsInput").value = ev.triceps;
+        document.getElementById("evSubescInput").value = ev.subescapular;
+        document.getElementById("evSupraInput").value = ev.suprailiaco;
+      } else {
+        const lastEv = st.evaluations[st.evaluations.length - 1] || {};
+        document.getElementById("evDateInput").value = getTodayISO();
+        document.getElementById("evLabelInput").value = `Control N° ${st.evaluations.length + 1}`;
+        document.getElementById("evPesoInput").value = lastEv.peso || st.peso || 75;
+        document.getElementById("evCinturaInput").value = lastEv.cintura || 82;
+        document.getElementById("evCaderaInput").value = lastEv.cadera || 96;
+        document.getElementById("evBicepsInput").value = lastEv.biceps || 7;
+        document.getElementById("evTricepsInput").value = lastEv.triceps || 12;
+        document.getElementById("evSubescInput").value = lastEv.subescapular || 15;
+        document.getElementById("evSupraInput").value = lastEv.suprailiaco || 17;
+      }
+      updateEvalLivePreview();
+      document.getElementById("evalModal").classList.remove("hidden");
+    };
+
+    window.closeEvalModal = function() {
+      document.getElementById("evalModal").classList.add("hidden");
+    };
+
+    window.updateEvalLivePreview = function() {
+      const st = getActiveStudent();
+      const mockEv = {
+        peso: document.getElementById("evPesoInput").value,
+        cintura: document.getElementById("evCinturaInput").value,
+        cadera: document.getElementById("evCaderaInput").value,
+        biceps: document.getElementById("evBicepsInput").value,
+        triceps: document.getElementById("evTricepsInput").value,
+        subescapular: document.getElementById("evSubescInput").value,
+        suprailiaco: document.getElementById("evSupraInput").value
+      };
+      const c = calcBodyComposition(mockEv, st);
+      document.getElementById("evalLivePreviewBox").innerHTML = `
+        <span class="kicker">Cálculo Automático en Tiempo Real (${st.sexo === "F" ? "Femenino" : "Masculino"})</span>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; font-size:12px; margin-top:4px;">
+          <span>Σ 4 Pliegues: <strong>${c.sum4} mm</strong></span>
+          <span>% Grasa: <strong style="color:var(--amber-light);">${c.fatPct}%</strong> (${c.fatKg} kg)</span>
+          <span>Peso Magro: <strong>${c.leanKg} kg</strong></span>
+          <span>Masa Muscular: <strong style="color:#6ee7b7;">${c.muscleKg} kg</strong> (${c.musclePct}%)</span>
+          <span>IMC: <strong>${c.bmi}</strong> · ICC: <strong>${c.whr}</strong> (${c.whrRisk})</span>
+        </div>
+      `;
+    };
+
+    window.saveEvalForm = function(e) {
+      e.preventDefault();
+      const st = getActiveStudent();
+      const editIdxRaw = document.getElementById("evEditIndexInput").value;
+      const evalData = {
+        date: document.getElementById("evDateInput").value,
+        label: document.getElementById("evLabelInput").value.trim(),
+        peso: parseFloat(document.getElementById("evPesoInput").value),
+        cintura: parseFloat(document.getElementById("evCinturaInput").value),
+        cadera: parseFloat(document.getElementById("evCaderaInput").value),
+        biceps: parseFloat(document.getElementById("evBicepsInput").value),
+        triceps: parseFloat(document.getElementById("evTricepsInput").value),
+        subescapular: parseFloat(document.getElementById("evSubescInput").value),
+        suprailiaco: parseFloat(document.getElementById("evSupraInput").value)
+      };
+
+      if (editIdxRaw !== "" && st.evaluations[parseInt(editIdxRaw, 10)]) {
+        const idx = parseInt(editIdxRaw, 10);
+        st.evaluations[idx] = { ...st.evaluations[idx], ...evalData };
+        st.peso = st.evaluations[st.evaluations.length - 1].peso;
+        showToast("✓ Evaluación actualizada");
+      } else {
+        st.evaluations.push({ id: "ev_" + Date.now(), ...evalData });
+        st.peso = evalData.peso;
+        showToast("✓ Nueva evaluación guardada");
+      }
+
+      saveDB();
+      closeEvalModal();
+      renderAll();
+    };
+
+    // Comparative Report Modal
+    window.openCompReportModal = function() {
+      const st = getActiveStudent();
+      const evals = st.evaluations || [];
+      if (evals.length < 2) return;
+      const baseSel = document.getElementById("compBaseSelect");
+      const targetSel = document.getElementById("compTargetSelect");
+      baseSel.innerHTML = evals.map((ev, i) => `<option value="${i}" ${i === 0 ? "selected" : ""}>${ev.label} (${ev.date})</option>`).join("");
+      targetSel.innerHTML = evals.map((ev, i) => `<option value="${i}" ${i === evals.length - 1 ? "selected" : ""}>${ev.label} (${ev.date})</option>`).join("");
+      buildComparativeReportText();
+      document.getElementById("compReportModal").classList.remove("hidden");
+    };
+
+    window.closeCompReportModal = function() {
+      document.getElementById("compReportModal").classList.add("hidden");
+    };
+
+    window.buildComparativeReportText = function() {
+      const st = getActiveStudent();
+      const evals = st.evaluations || [];
+      const i1 = parseInt(document.getElementById("compBaseSelect").value, 10) || 0;
+      const i2 = parseInt(document.getElementById("compTargetSelect").value, 10) || (evals.length - 1);
+      const baseEv = evals[i1];
+      const targetEv = evals[i2];
+      const c1 = calcBodyComposition(baseEv, st);
+      const c2 = calcBodyComposition(targetEv, st);
+      const fmtDiff = (v, u) => {
+        const n = +v.toFixed(1);
+        return `${n > 0 ? "+" : ""}${n}${u}`;
+      };
+
+      const lines = [
+        `📊 *INFORME ANTROPOMÉTRICO COMPARATIVO · FULL GYM*`,
+        `👤 *Alumno:* ${st.nombre} (${st.sexo === "F" ? "Femenino" : "Masculino"})`,
+        `📅 *Comparación:* ${baseEv.label} (${baseEv.date}) ➔ ${targetEv.label} (${targetEv.date})`,
+        `━━━━━━━━━━━━━━━━━━━━━━`,
+        `⚖️ *Peso Corporal:* ${c1.peso} kg ➔ ${c2.peso} kg (${fmtDiff(c2.peso - c1.peso, " kg")})`,
+        `🔥 *% Grasa Corporal:* ${c1.fatPct}% ➔ ${c2.fatPct}% (${fmtDiff(c2.fatPct - c1.fatPct, "%")})`,
+        `💪 *Masa Muscular Est.:* ${c1.muscleKg} kg ➔ ${c2.muscleKg} kg (${fmtDiff(c2.muscleKg - c1.muscleKg, " kg")})`,
+        `🦴 *Peso Magro:* ${c1.leanKg} kg ➔ ${c2.leanKg} kg (${fmtDiff(c2.leanKg - c1.leanKg, " kg")})`,
+        `📏 *Cintura:* ${c1.cintura} cm ➔ ${c2.cintura} cm (${fmtDiff(c2.cintura - c1.cintura, " cm")})`,
+        `📐 *Sumatoria 4 Pliegues:* ${c1.sum4} mm ➔ ${c2.sum4} mm (${fmtDiff(c2.sum4 - c1.sum4, " mm")})`,
+        `   • Bíceps: ${c1.biceps} ➔ ${c2.biceps} mm | Tríceps: ${c1.triceps} ➔ ${c2.triceps} mm`,
+        `   • Subescapular: ${c1.subescapular} ➔ ${c2.subescapular} mm | Suprailíaco: ${c1.suprailiaco} ➔ ${c2.suprailiaco} mm`,
+        `━━━━━━━━━━━━━━━━━━━━━━`,
+        `👨‍🏫 *${getStudentTrainer(st).nombre}* · ${getStudentTrainer(st).especialidad || "Personal Trainer"}`
+      ];
+      document.getElementById("compReportTextArea").value = lines.join("\n");
+    };
+
+    // Billing Modal
+    window.openBillingModal = function() {
+      const st = getActiveStudent();
+      const stats = getStudentCycleStats(st);
+      const trainer = getStudentTrainer(st);
+      const lines = [
+        `🏋️ *FULL GYM · ENTRENAMIENTO PERSONALIZADO*`,
+        `Hola *${st.nombre}*, te envío el resumen de tu mensualidad:`,
+        ``,
+        `📋 *Plan:* ${stats.plan.freq} días/semana (${stats.baseClasses} clases/mes)`,
+        `📅 *Inicio ciclo:* ${stats.plan.startDate}`,
+        `🔄 *Fecha renovación:* ${stats.plan.renewalDate}`,
+        `✅ *Clases realizadas:* ${stats.usedCount} de ${stats.totalAllowed}${stats.extraClasses > 0 ? ` (incluye +${stats.extraClasses} recuperativa)` : ""}`,
+        `💰 *Valor Mensualidad:* $${Number(stats.plan.price || 0).toLocaleString("es-CL")}`,
+        ``,
+        `Quedo atento para confirmar tu renovación y agendar tus próximos horarios 💪`,
+        `*${trainer.nombre}* · ${trainer.especialidad || "Personal Trainer"}`
+      ];
+      document.getElementById("billingModalTitle").textContent = `Cobro Mensual · ${st.nombre}`;
+      document.getElementById("billingTextArea").value = lines.join("\n");
+      document.getElementById("billingModal").classList.remove("hidden");
+    };
+
+    window.closeBillingModal = function() {
+      document.getElementById("billingModal").classList.add("hidden");
+    };
+
+    // Clipboard & WhatsApp helpers
+    window.copyTextFromId = function(elId) {
+      const ta = document.getElementById(elId);
+      if (!ta) return;
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast("✓ Texto copiado al portapapeles");
+      } catch (e) {
+        showToast("⚠️ Selecciona el texto y cópialo manualmente");
+      }
     };
 
     window.sendWhatsAppFromId = function(elId) {
