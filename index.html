@@ -972,16 +972,16 @@
       <div class="modal-header">
         <div>
           <span class="kicker">Sincronización Planilla · Full Gym</span>
-          <h3 style="margin:0; font-size:16px; font-weight:800;">Buscar Alumno en Planilla Excel (.xls / .xlsx)</h3>
+          <h3 style="margin:0; font-size:16px; font-weight:800;">Importar Evaluaciones y/o Asistencia (.xls / .xlsx)</h3>
         </div>
         <button onclick="closeExcelImportModal()" class="btn btn-dark btn-sm">✕</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:10px;">
         <div class="card-inner" style="border-color:rgba(59,130,246,0.5);">
           <label style="display:block; font-size:11.5px; font-weight:800; color:var(--amber-light); margin-bottom:5px;">
-            1. Selecciona tu archivo Excel (Evaluaciones o ASISTENCIA FULL GYM 2024.xlsx)
+            1. Selecciona tu(s) archivo(s) Excel (puedes elegir uno o ambos a la vez)
           </label>
-          <input type="file" id="excelFileInput" accept=".xls,.xlsx,.csv" onchange="handleExcelFileUpload(event)" class="input" style="padding:6px;" />
+          <input type="file" id="excelFileInput" accept=".xls,.xlsx,.csv" multiple onchange="handleExcelFileUpload(event)" class="input" style="padding:6px;" />
           <div id="excelLoadStatus" style="font-size:11px; color:var(--text-muted); margin-top:5px;">
             Detecta automáticamente planillas de <strong>Evaluaciones</strong> (pliegues y perímetros) y planillas de <strong>Asistencia</strong> (Inicio de mes, Plan y Asistencias tomadas).
           </div>
@@ -3943,19 +3943,19 @@
         let colPlan = -1;
         let colAsistencia = -1;
 
-        for (let r = 0; r < Math.min(20, rows.length); r++) {
+        for (let r = 0; r < Math.min(25, rows.length); r++) {
           const row = rows[r];
           if (!row) continue;
           let foundName = -1, foundStart = -1, foundPlan = -1, foundAsis = -1;
           for (let c = 0; c < row.length; c++) {
             const txt = normalizeColText(row[c]);
             if (!txt) continue;
-            if (foundName === -1 && (txt.includes("nombre") || txt.includes("alumno") || txt.includes("cliente"))) foundName = c;
-            if (foundStart === -1 && (txt.includes("inicio") || txt.includes("contrat") || txt.includes("fecha"))) foundStart = c;
-            if (foundPlan === -1 && (txt.includes("plan") || txt.includes("clases"))) foundPlan = c;
-            if (foundAsis === -1 && (txt.includes("asistencia") || txt.includes("asistida") || txt.includes("tomada"))) foundAsis = c;
+            if (foundName === -1 && (txt.includes("nombre") || txt.includes("alumno") || txt.includes("cliente") || txt.includes("socio") || txt === "user")) foundName = c;
+            if (foundStart === -1 && (txt.includes("inicio") || txt.includes("contrat") || txt.includes("fecha") || txt.includes("ingreso") || txt.includes("mes") || txt.includes("renov"))) foundStart = c;
+            if (foundPlan === -1 && (txt.includes("plan") || txt.includes("clase") || txt.includes("mensual") || txt.includes("dias") || txt.includes("frecuencia") || txt.includes("paquete"))) foundPlan = c;
+            if (foundAsis === -1 && (txt.includes("asist") || txt.includes("tomada") || txt.includes("realiz") || txt.includes("usada") || txt.includes("consum") || txt.includes("present"))) foundAsis = c;
           }
-          if (foundName !== -1 && (foundPlan !== -1 || foundAsis !== -1)) {
+          if (foundName !== -1 && (foundPlan !== -1 || foundAsis !== -1 || foundStart !== -1)) {
             headerRowIdx = r;
             colName = foundName;
             colStart = foundStart;
@@ -3973,7 +3973,7 @@
           const rawName = String(row[colName] || "").trim();
           if (!rawName || rawName.length < 2) continue;
           const normName = normalizeColText(rawName);
-          if (normName === "total" || normName === "totales" || normName.includes("resumen")) continue;
+          if (normName === "total" || normName === "totales" || normName.includes("resumen") || normName === "nombre") continue;
 
           const rawStart = colStart !== -1 ? row[colStart] : "";
           const startDate = rawStart ? parseExcelDateVal(rawStart) : getTodayISO();
@@ -4022,776 +4022,54 @@
       return Array.from(recordsByStudent.values());
     }
 
-    window.handleExcelFileUpload = function(event) {
-      const file = event.target.files?.[0];
+    window.handleExcelFileUpload = async function(event) {
+      const files = Array.from(event.target.files || []);
       const statusEl = document.getElementById("excelLoadStatus");
-      if (!file) return;
+      if (files.length === 0) return;
 
       if (typeof XLSX === "undefined") {
         statusEl.innerHTML = `<span style="color:#fda4af;">⚠️ No se pudo cargar el lector Excel. Verifica conexión a internet.</span>`;
         return;
       }
 
-      statusEl.textContent = `Leyendo "${file.name}"...`;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: "array", cellDates: true });
-          importedAttendanceRecords = extractAttendanceRecordsFromWorkbook(workbook);
-          importedExcelRecords = importedAttendanceRecords.length > 0 ? [] : extractRecordsFromWorkbook(workbook);
+      statusEl.textContent = `Leyendo ${files.length} archivo(s)...`;
+      let newAttendance = [];
+      let newEvaluations = [];
 
-          if (importedAttendanceRecords.length > 0) {
-            statusEl.innerHTML = `<span style="color:#6ee7b7;">✓ Planilla de <strong>Asistencia</strong> detectada: <strong>${importedAttendanceRecords.length} alumno(s)</strong> (Inicio de mes, Plan y Clases tomadas).</span>`;
-            document.getElementById("excelSearchSection").style.display = "flex";
-            renderExcelStudentMatches();
-          } else if (importedExcelRecords.length > 0) {
-            statusEl.innerHTML = `<span style="color:#6ee7b7;">✓ Se encontraron <strong>${importedExcelRecords.length} alumno(s)</strong> en "${file.name}" con sus evaluaciones.</span>`;
-            document.getElementById("excelSearchSection").style.display = "flex";
-            renderExcelStudentMatches();
-          } else {
-            statusEl.innerHTML = `<span style="color:#fda4af;">No se detectaron columnas de evaluaciones ni de asistencia (Nombre, Inicio de mes, Plan, Asistencia).</span>`;
-            document.getElementById("excelSearchSection").style.display = "none";
-          }
-        } catch (err) {
-          statusEl.innerHTML = `<span style="color:#fda4af;">Error al procesar la planilla: ${err.message}</span>`;
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    };
-
-    window.renderExcelStudentMatches = function() {
-      const container = document.getElementById("excelMatchesContainer");
-      if (!container) return;
-      const q = normalizeColText(document.getElementById("excelStudentFilterInput")?.value || "");
-
-      if (importedAttendanceRecords.length > 0) {
-        const matches = q
-          ? importedAttendanceRecords.filter(rec => normalizeColText(rec.nombre).includes(q))
-          : importedAttendanceRecords;
-
-        if (matches.length === 0) {
-          container.innerHTML = `<p style="font-size:12px; color:var(--text-muted); margin:4px 0;">Sin coincidencias para "${q}".</p>`;
-          return;
-        }
-
-        container.innerHTML = matches.map(rec => {
-          const origIndex = importedAttendanceRecords.indexOf(rec);
-          return `
-            <div class="card-inner" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-color:rgba(56,189,248,0.45);">
-              <div>
-                <strong style="color:var(--amber-light); font-size:13px;">${rec.nombre}</strong>
-                <span class="badge badge-sky" style="margin-left:4px;">Inicio: ${rec.startDate}</span>
-                <div style="font-size:11px; color:var(--text-main); margin-top:2px;">
-                  Plan: <strong>${rec.planTotalClasses} clases</strong> · Asistencia tomada: <strong>${rec.attended}</strong> · Quedan: <strong style="color:#6ee7b7;">${rec.remaining} clases</strong>
-                </div>
-              </div>
-              <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                <button type="button" onclick="applyAttendanceRecordToStudent(${origIndex}, true)" class="btn btn-amber btn-sm">+ Crear / Actualizar</button>
-                <button type="button" onclick="applyAttendanceRecordToStudent(${origIndex}, false)" class="btn btn-emerald btn-sm">↻ Aplicar a Ficha Activa</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-        return;
-      }
-
-      const matches = q
-        ? importedExcelRecords.filter(rec => normalizeColText(rec.nombre).includes(q))
-        : importedExcelRecords;
-      if (matches.length === 0) {
-        container.innerHTML = `<p style="font-size:12px; color:var(--text-muted); margin:4px 0;">Sin coincidencias para "${q}".</p>`;
-        return;
-      }
-
-      container.innerHTML = matches.map(rec => {
-        const origIndex = importedExcelRecords.indexOf(rec);
-        const comp = calcBodyComposition(rec, rec);
-        return `
-          <div class="card-inner" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-color:rgba(250,204,21,0.35);">
-            <div>
-              <strong style="color:var(--amber-light); font-size:13px;">${rec.nombre}</strong>
-              <span class="badge badge-blue" style="margin-left:4px;">${rec.sexo === "F" ? "Mujer" : "Hombre"} · ${rec.edad}a</span>
-              <div style="font-size:11px; color:var(--text-main); margin-top:2px;">
-                Última Eval (${rec.lastDate}): <strong>${rec.peso} kg</strong> · Cint: ${rec.cintura}cm · Cad: ${rec.cadera}cm · Pliegues: ${rec.biceps}/${rec.triceps}/${rec.subescapular}/${rec.suprailiaco}mm
-              </div>
-              <div style="font-size:10.5px; color:#6ee7b7;">
-                Cálculo auto: % Grasa <strong>${comp.fatPct}%</strong> · Masa Musc: <strong>${comp.muscleKg} kg</strong> (${rec.evalCount} reg. en planilla)
-              </div>
-            </div>
-            <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              <button type="button" onclick="applyExcelRecordAsNewStudent(${origIndex})" class="btn btn-amber btn-sm">+ Crear Alumno</button>
-              <button type="button" onclick="applyExcelRecordToActiveStudent(${origIndex})" class="btn btn-emerald btn-sm">↻ Actualizar Ficha Activa</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    };
-
-    window.applyAttendanceRecordToStudent = function(recIdx, matchByName = true) {
-      const rec = importedAttendanceRecords[recIdx];
-      if (!rec) return;
-      let target = matchByName
-        ? db.students.find(s => normalizeColText(s.nombre) === normalizeColText(rec.nombre))
-        : getActiveStudent();
-
-      if (!target && matchByName) {
-        target = createDefaultStudent({
-          nombre: rec.nombre,
-          trainerId: db.trainers[0]?.id || DEFAULT_TRAINER.id,
-          freq: rec.freq,
-          planStart: rec.startDate
-        });
-        db.students.push(target);
-      }
-
-      target.plan = {
-        ...target.plan,
-        freq: rec.freq,
-        startDate: rec.startDate,
-        renewalDate: rec.renewalDate,
-        customTotalClasses: rec.planTotalClasses,
-        importedAttended: rec.attended,
-        price: target.plan?.price || getDefaultPlanPrice(rec.freq)
-      };
-      db.activeStudentId = target.id;
-      saveDB();
-      closeExcelImportModal();
-      closeStudentModal();
-      renderAll();
-      showToast(`✓ Asistencia de ${target.nombre}: ${rec.attended}/${rec.planTotalClasses} (quedan ${rec.remaining})`);
-    };
-
-    window.importAllExcelRecords = function(replaceExisting = false) {
-      if (importedAttendanceRecords.length > 0) {
-        if (replaceExisting) {
-          db.students = [];
-          db.agenda = {};
-        }
-        let added = 0;
-        let updated = 0;
-        importedAttendanceRecords.forEach((rec, idx) => {
-          const existing = db.students.find(s => normalizeColText(s.nombre) === normalizeColText(rec.nombre));
-          if (existing) {
-            existing.plan = {
-              ...existing.plan,
-              freq: rec.freq,
-              startDate: rec.startDate,
-              renewalDate: rec.renewalDate,
-              customTotalClasses: rec.planTotalClasses,
-              importedAttended: rec.attended
-            };
-            updated++;
-          } else {
-            const newSt = createDefaultStudent({
-              nombre: rec.nombre,
-              trainerId: db.trainers[0]?.id || DEFAULT_TRAINER.id,
-              freq: rec.freq,
-              planStart: rec.startDate
-            });
-            newSt.id = `st_asis_${Date.now()}_${idx}`;
-            newSt.plan.customTotalClasses = rec.planTotalClasses;
-            newSt.plan.importedAttended = rec.attended;
-            db.students.push(newSt);
-            added++;
-          }
-        });
-        if (db.students.length > 0) db.activeStudentId = db.students[0].id;
-        saveDB();
-        closeExcelImportModal();
-        closeStudentModal();
-        renderAll();
-        showToast(`✓ Asistencia importada: ${added} nuevos, ${updated} actualizados`);
-        return;
-      }
-
-      if (!importedExcelRecords || importedExcelRecords.length === 0) {
-        showToast("⚠️ Primero selecciona una planilla Excel");
-        return;
-      }
-
-      if (replaceExisting) {
-        db.students = [];
-        db.agenda = {};
-      }
-
-      let added = 0;
-      let updated = 0;
-
-      importedExcelRecords.forEach((rec, idx) => {
-        const evalsList = (Array.isArray(rec.allEvals) && rec.allEvals.length > 0)
-          ? rec.allEvals.map((ev, eIdx) => ({
-              id: `ev_xls_${Date.now()}_${idx}_${eIdx}`,
-              ...ev
-            }))
-          : [{
-              id: `ev_xls_${Date.now()}_${idx}_0`,
-              date: rec.lastDate || getTodayISO(),
-              label: "Evaluación Importada (Planilla)",
-              peso: rec.peso,
-              cintura: rec.cintura,
-              cadera: rec.cadera,
-              biceps: rec.biceps,
-              triceps: rec.triceps,
-              subescapular: rec.subescapular,
-              suprailiaco: rec.suprailiaco
-            }];
-
-        const existing = db.students.find(s => normalizeColText(s.nombre) === normalizeColText(rec.nombre));
-        if (existing) {
-          if (rec.phone) existing.phone = rec.phone;
-          existing.sexo = rec.sexo || existing.sexo;
-          existing.edad = rec.edad || existing.edad;
-          existing.estatura = rec.estatura || existing.estatura;
-          existing.peso = rec.peso;
-          existing.evaluations = evalsList;
-          updated++;
-        } else {
-          const newSt = createDefaultStudent({
-            nombre: rec.nombre,
-            phone: rec.phone || "",
-            trainerId: db.trainers[0]?.id || DEFAULT_TRAINER.id,
-            sexo: rec.sexo || "M",
-            edad: rec.edad || 28,
-            estatura: rec.estatura || 1.75,
-            peso: rec.peso,
-            cintura: rec.cintura,
-            cadera: rec.cadera,
-            biceps: rec.biceps,
-            triceps: rec.triceps,
-            subescapular: rec.subescapular,
-            suprailiaco: rec.suprailiaco,
-            planStart: rec.lastDate || getTodayISO()
-          });
-          newSt.id = `st_xls_${Date.now()}_${idx}`;
-          newSt.evaluations = evalsList;
-          db.students.push(newSt);
-          added++;
-        }
+      const readFileAsArrayBuffer = (file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = () => reject(new Error(`No se pudo leer ${file.name}`));
+        reader.readAsArrayBuffer(file);
       });
 
-      if (db.students.length > 0) {
-        db.activeStudentId = db.students[0].id;
-      }
-
-      saveDB();
-      closeExcelImportModal();
-      closeStudentModal();
-      renderAll();
-      showToast(`✓ Importación masiva lista: ${added} nuevos, ${updated} actualizados`);
-    };
-
-    window.applyExcelRecordAsNewStudent = function(recIdx) {
-      const rec = importedExcelRecords[recIdx];
-      if (!rec) return;
-
-      const evalsList = (Array.isArray(rec.allEvals) && rec.allEvals.length > 0)
-        ? rec.allEvals.map((ev, eIdx) => ({ id: `ev_xls_${Date.now()}_${eIdx}`, ...ev }))
-        : [{
-            id: "ev_xls_" + Date.now(),
-            date: rec.lastDate || getTodayISO(),
-            label: "Última Evaluación (Planilla Full Gym)",
-            peso: rec.peso,
-            cintura: rec.cintura,
-            cadera: rec.cadera,
-            biceps: rec.biceps,
-            triceps: rec.triceps,
-            subescapular: rec.subescapular,
-            suprailiaco: rec.suprailiaco
-          }];
-
-      const newSt = createDefaultStudent({
-        nombre: rec.nombre,
-        phone: rec.phone || "",
-        trainerId: db.trainers[0]?.id || DEFAULT_TRAINER.id,
-        sexo: rec.sexo || "M",
-        edad: rec.edad || 28,
-        estatura: rec.estatura || 1.75,
-        peso: rec.peso,
-        cintura: rec.cintura,
-        cadera: rec.cadera,
-        biceps: rec.biceps,
-        triceps: rec.triceps,
-        subescapular: rec.subescapular,
-        suprailiaco: rec.suprailiaco,
-        planStart: rec.lastDate || getTodayISO()
-      });
-      newSt.evaluations = evalsList;
-
-      db.students.push(newSt);
-      db.activeStudentId = newSt.id;
-      saveDB();
-      closeExcelImportModal();
-      closeStudentModal();
-      renderAll();
-      showToast(`✓ Alumno "${rec.nombre}" creado (${evalsList.length} eval.)`);
-    };
-
-    window.applyExcelRecordToActiveStudent = function(recIdx) {
-      const rec = importedExcelRecords[recIdx];
-      const st = getActiveStudent();
-      if (!rec || !st) return;
-
-      const evalsList = (Array.isArray(rec.allEvals) && rec.allEvals.length > 0)
-        ? rec.allEvals.map((ev, eIdx) => ({ id: `ev_xls_${Date.now()}_${eIdx}`, ...ev }))
-        : [{
-            id: "ev_xls_" + Date.now(),
-            date: rec.lastDate || getTodayISO(),
-            label: "Última Evaluación (Planilla Full Gym)",
-            peso: rec.peso,
-            cintura: rec.cintura,
-            cadera: rec.cadera,
-            biceps: rec.biceps,
-            triceps: rec.triceps,
-            subescapular: rec.subescapular,
-            suprailiaco: rec.suprailiaco
-          }];
-
-      st.nombre = rec.nombre;
-      if (rec.phone) st.phone = rec.phone;
-      st.sexo = rec.sexo || st.sexo;
-      st.edad = rec.edad || st.edad;
-      st.estatura = rec.estatura || st.estatura;
-      st.peso = rec.peso;
-      st.evaluations = evalsList;
-
-      saveDB();
-      closeExcelImportModal();
-      closeStudentModal();
-      renderAll();
-      showToast(`✓ Ficha actualizada con ${evalsList.length} evaluación(es) de "${rec.nombre}"`);
-    };
-
-    // =========================================================================
-    // MODALS: STUDENT CRUD, TRAINERS CRUD, EVALUATIONS, COMPARATIVE REPORT & BILLING
-    // =========================================================================
-    function populateTrainerSelect(selectedTrainerId) {
-      const sel = document.getElementById("stTrainerInput");
-      if (!sel) return;
-      sel.innerHTML = db.trainers.map(t =>
-        `<option value="${t.id}" ${t.id === selectedTrainerId ? "selected" : ""}>${t.nombre}${t.rut ? " (" + t.rut + ")" : ""}</option>`
-      ).join("");
-    }
-
-    window.openTrainersModal = function() {
-      renderTrainersList();
-      document.getElementById("trainersModal").classList.remove("hidden");
-    };
-
-    window.closeTrainersModal = function() {
-      document.getElementById("trainersModal").classList.add("hidden");
-    };
-
-    function renderTrainersList() {
-      const container = document.getElementById("trainersListContainer");
-      if (!container) return;
-      container.innerHTML = db.trainers.map(t => {
-        const assignedCount = db.students.filter(s => s.trainerId === t.id).length;
-        const isDefault = t.id === DEFAULT_TRAINER.id;
-        return `
-          <div class="card-inner" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <div>
-              <strong>${t.nombre}</strong> ${isDefault ? `<span class="badge badge-amber">Titular</span>` : ""}
-              <div style="font-size:11px; color:var(--text-muted);">${t.rut ? "RUT: " + t.rut + " · " : ""}${t.especialidad || "Personal Trainer"} · <strong>${assignedCount} alumno(s)</strong></div>
-            </div>
-            <div style="display:flex; gap:5px;">
-              <button type="button" onclick="assignTrainerToActiveStudent('${t.id}'); closeTrainersModal();" class="btn btn-emerald btn-sm">Asignar a Alumno Activo</button>
-              ${!isDefault ? `<button type="button" onclick="deleteTrainer('${t.id}')" class="btn btn-danger btn-sm">🗑</button>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.addNewTrainerForm = function(e) {
-      e.preventDefault();
-      const nombre = document.getElementById("trNameInput").value.trim();
-      const rut = document.getElementById("trRutInput").value.trim();
-      const especialidad = document.getElementById("trSpecInput").value.trim() || "Personal Trainer";
-      if (!nombre) return;
-
-      const newTr = {
-        id: "tr_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-        nombre,
-        rut,
-        especialidad
-      };
-      db.trainers.push(newTr);
-      saveDB();
-      document.getElementById("trNameInput").value = "";
-      document.getElementById("trRutInput").value = "";
-      populateTrainerSelect(newTr.id);
-      renderTrainersList();
-      renderAll();
-      showToast(`✓ Entrenador ${nombre} registrado`);
-    };
-
-    window.deleteTrainer = function(trainerId) {
-      if (trainerId === DEFAULT_TRAINER.id || db.trainers.length <= 1) return;
-      db.trainers = db.trainers.filter(t => t.id !== trainerId);
-      const fallbackId = db.trainers[0].id;
-      db.students.forEach(s => {
-        if (s.trainerId === trainerId) s.trainerId = fallbackId;
-      });
-      saveDB();
-      populateTrainerSelect(fallbackId);
-      renderTrainersList();
-      renderAll();
-      showToast("✓ Entrenador eliminado");
-    };
-
-    window.onModalPlanFreqChange = function(newFreq) {
-      const priceEl = document.getElementById("stPlanPriceInput");
-      if (priceEl) priceEl.value = getDefaultPlanPrice(newFreq);
-    };
-
-    window.openStudentModal = function(isEdit = false) {
-      const modal = document.getElementById("studentModal");
-      if (isEdit) {
-        const st = getActiveStudent();
-        const initEv = st.evaluations && st.evaluations.length > 0 ? st.evaluations[0] : {};
-        document.getElementById("studentModalTitle").textContent = "Editar Ficha y Mediciones Base";
-        document.getElementById("stIdInput").value = st.id;
-        document.getElementById("stNombreInput").value = st.nombre;
-        document.getElementById("stPhoneInput").value = st.phone || "";
-        populateTrainerSelect(st.trainerId || db.trainers[0].id);
-        document.getElementById("stSexoInput").value = st.sexo || "M";
-        document.getElementById("stEdadInput").value = st.edad || 28;
-        document.getElementById("stEstaturaInput").value = st.estatura || 1.75;
-        document.getElementById("stPesoInput").value = initEv.peso || st.peso || 75;
-        document.getElementById("stCinturaInput").value = initEv.cintura || (st.sexo === "F" ? 75.0 : 83.0);
-        document.getElementById("stCaderaInput").value = initEv.cadera || (st.sexo === "F" ? 98.0 : 97.0);
-        document.getElementById("stBicepsInput").value = initEv.biceps || (st.sexo === "F" ? 10.5 : 7.0);
-        document.getElementById("stTricepsInput").value = initEv.triceps || (st.sexo === "F" ? 17.5 : 12.0);
-        document.getElementById("stSubescInput").value = initEv.subescapular || (st.sexo === "F" ? 16.5 : 15.0);
-        document.getElementById("stSupraInput").value = initEv.suprailiaco || (st.sexo === "F" ? 19.5 : 17.5);
-        document.getElementById("stObjetivoInput").value = st.objetivo || "Salud";
-        document.getElementById("stFcInput").value = st.fcReposo || 68;
-        document.getElementById("stPlanFreqInput").value = st.plan?.freq || "3";
-        document.getElementById("stPlanStartInput").value = st.plan?.startDate || getTodayISO();
-        document.getElementById("stPlanPriceInput").value = st.plan?.price || 85000;
-        document.getElementById("stAntecedentesInput").value = st.antecedentes || "";
-      } else {
-        document.getElementById("studentModalTitle").textContent = "Nuevo Alumno y Evaluación Inicial";
-        document.getElementById("stIdInput").value = "";
-        document.getElementById("stNombreInput").value = "";
-        document.getElementById("stPhoneInput").value = "";
-        populateTrainerSelect(db.trainers[0].id);
-        document.getElementById("stSexoInput").value = "M";
-        document.getElementById("stEdadInput").value = 28;
-        document.getElementById("stEstaturaInput").value = 1.75;
-        document.getElementById("stPesoInput").value = 75.0;
-        document.getElementById("stCinturaInput").value = 83.0;
-        document.getElementById("stCaderaInput").value = 97.0;
-        document.getElementById("stBicepsInput").value = 7.0;
-        document.getElementById("stTricepsInput").value = 12.0;
-        document.getElementById("stSubescInput").value = 15.0;
-        document.getElementById("stSupraInput").value = 17.5;
-        document.getElementById("stObjetivoInput").value = "Salud";
-        document.getElementById("stFcInput").value = 68;
-        document.getElementById("stPlanFreqInput").value = "3";
-        document.getElementById("stPlanStartInput").value = getTodayISO();
-        document.getElementById("stPlanPriceInput").value = 85000;
-        document.getElementById("stAntecedentesInput").value = "";
-      }
-      updateStudentModalAnthroPreview();
-      modal.classList.remove("hidden");
-    };
-
-    window.updateStudentModalAnthroPreview = function() {
-      const box = document.getElementById("stAnthroPreviewBox");
-      if (!box) return;
-      const sexoVal = document.getElementById("stSexoInput").value || "M";
-      const mockStudent = {
-        sexo: sexoVal,
-        edad: parseInt(document.getElementById("stEdadInput").value, 10) || 28,
-        estatura: parseFloat(document.getElementById("stEstaturaInput").value) || 1.75,
-        peso: parseFloat(document.getElementById("stPesoInput").value) || 75.0
-      };
-      const mockEv = {
-        peso: mockStudent.peso,
-        cintura: parseFloat(document.getElementById("stCinturaInput").value) || 83.0,
-        cadera: parseFloat(document.getElementById("stCaderaInput").value) || 97.0,
-        biceps: parseFloat(document.getElementById("stBicepsInput").value) || 7.0,
-        triceps: parseFloat(document.getElementById("stTricepsInput").value) || 12.0,
-        subescapular: parseFloat(document.getElementById("stSubescInput").value) || 15.0,
-        suprailiaco: parseFloat(document.getElementById("stSupraInput").value) || 17.5
-      };
-      const c = calcBodyComposition(mockEv, mockStudent);
-      box.innerHTML = `
-        <div style="font-size:10px; font-weight:800; color:var(--fg-blue-light); text-transform:uppercase; margin-bottom:3px;">
-          Fórmula Activa: ${sexoVal === "F" ? "Femenino (Mujer)" : "Masculino (Hombre)"} · Durnin & Womersley
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; font-size:11.5px;">
-          <span>Σ 4 Pliegues: <strong>${c.sum4} mm</strong></span>
-          <span>% Grasa: <strong style="color:var(--amber-light);">${c.fatPct}%</strong> (${c.fatKg} kg)</span>
-          <span>Peso Magro: <strong>${c.leanKg} kg</strong></span>
-          <span>Masa Muscular: <strong style="color:#6ee7b7;">${c.muscleKg} kg</strong></span>
-          <span>IMC: <strong>${c.bmi}</strong> · ICC: <strong>${c.whr}</strong></span>
-        </div>
-      `;
-    };
-
-    window.closeStudentModal = function() {
-      document.getElementById("studentModal").classList.add("hidden");
-    };
-
-    window.saveStudentForm = function(e) {
-      e.preventDefault();
-      const editId = document.getElementById("stIdInput").value;
-      const nombre = document.getElementById("stNombreInput").value.trim();
-      const phone = document.getElementById("stPhoneInput").value.trim();
-      const trainerId = document.getElementById("stTrainerInput").value || db.trainers[0].id;
-      const sexo = document.getElementById("stSexoInput").value;
-      const edad = parseInt(document.getElementById("stEdadInput").value, 10) || 28;
-      const estatura = parseFloat(document.getElementById("stEstaturaInput").value) || 1.75;
-      const peso = parseFloat(document.getElementById("stPesoInput").value) || 75.0;
-      const cintura = parseFloat(document.getElementById("stCinturaInput").value) || 83.0;
-      const cadera = parseFloat(document.getElementById("stCaderaInput").value) || 97.0;
-      const biceps = parseFloat(document.getElementById("stBicepsInput").value) || 7.0;
-      const triceps = parseFloat(document.getElementById("stTricepsInput").value) || 12.0;
-      const subescapular = parseFloat(document.getElementById("stSubescInput").value) || 15.0;
-      const suprailiaco = parseFloat(document.getElementById("stSupraInput").value) || 17.5;
-      const objetivo = document.getElementById("stObjetivoInput").value;
-      const fcReposo = parseInt(document.getElementById("stFcInput").value, 10) || 68;
-      const freq = document.getElementById("stPlanFreqInput").value;
-      const startDate = document.getElementById("stPlanStartInput").value || getTodayISO();
-      const price = parseInt(document.getElementById("stPlanPriceInput").value, 10) || getDefaultPlanPrice(freq);
-      const antecedentes = document.getElementById("stAntecedentesInput").value.trim();
-
-      if (editId) {
-        const st = db.students.find(s => s.id === editId);
-        if (st) {
-          st.nombre = nombre;
-          st.phone = phone;
-          st.trainerId = trainerId;
-          st.sexo = sexo;
-          st.edad = edad;
-          st.estatura = estatura;
-          st.objetivo = objetivo;
-          st.fcReposo = fcReposo;
-          st.antecedentes = antecedentes;
-          st.plan.freq = freq;
-          st.plan.startDate = startDate;
-          st.plan.renewalDate = addOneCalendarMonth(startDate);
-          st.plan.price = price;
-          if (!Array.isArray(st.evaluations)) st.evaluations = [];
-          if (st.evaluations.length > 0) {
-            st.evaluations[0].peso = peso;
-            st.evaluations[0].cintura = cintura;
-            st.evaluations[0].cadera = cadera;
-            st.evaluations[0].biceps = biceps;
-            st.evaluations[0].triceps = triceps;
-            st.evaluations[0].subescapular = subescapular;
-            st.evaluations[0].suprailiaco = suprailiaco;
-            st.peso = st.evaluations[st.evaluations.length - 1].peso;
-          } else {
-            st.peso = peso;
-            st.evaluations.push({
-              id: "ev_init_" + Date.now(),
-              date: startDate,
-              label: "Evaluación Inicial (Día 1)",
-              peso, cintura, cadera, biceps, triceps, subescapular, suprailiaco
-            });
-          }
-        }
-      } else {
-        const newSt = createDefaultStudent({
-          nombre, phone, trainerId, sexo, edad, estatura, peso,
-          cintura, cadera, biceps, triceps, subescapular, suprailiaco,
-          objetivo, fcReposo, freq, planStart: startDate, price, antecedentes
-        });
-        db.students.push(newSt);
-        db.activeStudentId = newSt.id;
-      }
-
-      saveDB();
-      closeStudentModal();
-      renderAll();
-      const assignedTr = db.trainers.find(t => t.id === trainerId);
-      showToast(`✓ Alumno y mediciones base guardadas (PT: ${assignedTr ? assignedTr.nombre : "Asignado"})`);
-    };
-
-    window.openEvalModal = function(editIdx = null) {
-      const st = getActiveStudent();
-      const isEdit = editIdx !== null && editIdx !== undefined && st.evaluations[editIdx];
-      document.getElementById("evEditIndexInput").value = isEdit ? String(editIdx) : "";
-      document.getElementById("evalModalTitle").textContent = isEdit
-        ? `Editar Evaluación: ${st.evaluations[editIdx].label}`
-        : "Nueva Evaluación Antropométrica";
-
-      if (isEdit) {
-        const ev = st.evaluations[editIdx];
-        document.getElementById("evDateInput").value = ev.date || getTodayISO();
-        document.getElementById("evLabelInput").value = ev.label || `Control N° ${editIdx + 1}`;
-        document.getElementById("evPesoInput").value = ev.peso;
-        document.getElementById("evCinturaInput").value = ev.cintura;
-        document.getElementById("evCaderaInput").value = ev.cadera;
-        document.getElementById("evBicepsInput").value = ev.biceps;
-        document.getElementById("evTricepsInput").value = ev.triceps;
-        document.getElementById("evSubescInput").value = ev.subescapular;
-        document.getElementById("evSupraInput").value = ev.suprailiaco;
-      } else {
-        const lastEv = st.evaluations[st.evaluations.length - 1] || {};
-        document.getElementById("evDateInput").value = getTodayISO();
-        document.getElementById("evLabelInput").value = `Control N° ${st.evaluations.length + 1}`;
-        document.getElementById("evPesoInput").value = lastEv.peso || st.peso || 75;
-        document.getElementById("evCinturaInput").value = lastEv.cintura || 82;
-        document.getElementById("evCaderaInput").value = lastEv.cadera || 96;
-        document.getElementById("evBicepsInput").value = lastEv.biceps || 7;
-        document.getElementById("evTricepsInput").value = lastEv.triceps || 12;
-        document.getElementById("evSubescInput").value = lastEv.subescapular || 15;
-        document.getElementById("evSupraInput").value = lastEv.suprailiaco || 17;
-      }
-      updateEvalLivePreview();
-      document.getElementById("evalModal").classList.remove("hidden");
-    };
-
-    window.closeEvalModal = function() {
-      document.getElementById("evalModal").classList.add("hidden");
-    };
-
-    window.updateEvalLivePreview = function() {
-      const st = getActiveStudent();
-      const mockEv = {
-        peso: document.getElementById("evPesoInput").value,
-        cintura: document.getElementById("evCinturaInput").value,
-        cadera: document.getElementById("evCaderaInput").value,
-        biceps: document.getElementById("evBicepsInput").value,
-        triceps: document.getElementById("evTricepsInput").value,
-        subescapular: document.getElementById("evSubescInput").value,
-        suprailiaco: document.getElementById("evSupraInput").value
-      };
-      const c = calcBodyComposition(mockEv, st);
-      document.getElementById("evalLivePreviewBox").innerHTML = `
-        <span class="kicker">Cálculo Automático en Tiempo Real (${st.sexo === "F" ? "Femenino" : "Masculino"})</span>
-        <div style="display:flex; flex-wrap:wrap; gap:12px; font-size:12px; margin-top:4px;">
-          <span>Σ 4 Pliegues: <strong>${c.sum4} mm</strong></span>
-          <span>% Grasa: <strong style="color:var(--amber-light);">${c.fatPct}%</strong> (${c.fatKg} kg)</span>
-          <span>Peso Magro: <strong>${c.leanKg} kg</strong></span>
-          <span>Masa Muscular: <strong style="color:#6ee7b7;">${c.muscleKg} kg</strong> (${c.musclePct}%)</span>
-          <span>IMC: <strong>${c.bmi}</strong> · ICC: <strong>${c.whr}</strong> (${c.whrRisk})</span>
-        </div>
-      `;
-    };
-
-    window.saveEvalForm = function(e) {
-      e.preventDefault();
-      const st = getActiveStudent();
-      const editIdxRaw = document.getElementById("evEditIndexInput").value;
-      const evalData = {
-        date: document.getElementById("evDateInput").value,
-        label: document.getElementById("evLabelInput").value.trim(),
-        peso: parseFloat(document.getElementById("evPesoInput").value),
-        cintura: parseFloat(document.getElementById("evCinturaInput").value),
-        cadera: parseFloat(document.getElementById("evCaderaInput").value),
-        biceps: parseFloat(document.getElementById("evBicepsInput").value),
-        triceps: parseFloat(document.getElementById("evTricepsInput").value),
-        subescapular: parseFloat(document.getElementById("evSubescInput").value),
-        suprailiaco: parseFloat(document.getElementById("evSupraInput").value)
-      };
-
-      if (editIdxRaw !== "" && st.evaluations[parseInt(editIdxRaw, 10)]) {
-        const idx = parseInt(editIdxRaw, 10);
-        st.evaluations[idx] = { ...st.evaluations[idx], ...evalData };
-        st.peso = st.evaluations[st.evaluations.length - 1].peso;
-        showToast("✓ Evaluación actualizada");
-      } else {
-        st.evaluations.push({ id: "ev_" + Date.now(), ...evalData });
-        st.peso = evalData.peso;
-        showToast("✓ Nueva evaluación guardada");
-      }
-
-      saveDB();
-      closeEvalModal();
-      renderAll();
-    };
-
-    window.openCompReportModal = function() {
-      const st = getActiveStudent();
-      const evals = st.evaluations || [];
-      if (evals.length < 2) return;
-      const baseSel = document.getElementById("compBaseSelect");
-      const targetSel = document.getElementById("compTargetSelect");
-      baseSel.innerHTML = evals.map((ev, i) => `<option value="${i}" ${i === 0 ? "selected" : ""}>${ev.label} (${ev.date})</option>`).join("");
-      targetSel.innerHTML = evals.map((ev, i) => `<option value="${i}" ${i === evals.length - 1 ? "selected" : ""}>${ev.label} (${ev.date})</option>`).join("");
-      buildComparativeReportText();
-      document.getElementById("compReportModal").classList.remove("hidden");
-    };
-
-    window.closeCompReportModal = function() {
-      document.getElementById("compReportModal").classList.add("hidden");
-    };
-
-    window.buildComparativeReportText = function() {
-      const st = getActiveStudent();
-      const evals = st.evaluations || [];
-      const i1 = parseInt(document.getElementById("compBaseSelect").value, 10) || 0;
-      const i2 = parseInt(document.getElementById("compTargetSelect").value, 10) || (evals.length - 1);
-      const baseEv = evals[i1];
-      const targetEv = evals[i2];
-      const c1 = calcBodyComposition(baseEv, st);
-      const c2 = calcBodyComposition(targetEv, st);
-      const fmtDiff = (v, u) => {
-        const n = +v.toFixed(1);
-        return `${n > 0 ? "+" : ""}${n}${u}`;
-      };
-
-      const lines = [
-        `📊 *INFORME ANTROPOMÉTRICO COMPARATIVO · FULL GYM*`,
-        `👤 *Alumno:* ${st.nombre} (${st.sexo === "F" ? "Femenino" : "Masculino"})`,
-        `📅 *Comparación:* ${baseEv.label} (${baseEv.date}) ➔ ${targetEv.label} (${targetEv.date})`,
-        `━━━━━━━━━━━━━━━━━━━━━━`,
-        `⚖️ *Peso Corporal:* ${c1.peso} kg ➔ ${c2.peso} kg (${fmtDiff(c2.peso - c1.peso, " kg")})`,
-        `🔥 *% Grasa Corporal:* ${c1.fatPct}% ➔ ${c2.fatPct}% (${fmtDiff(c2.fatPct - c1.fatPct, "%")})`,
-        `💪 *Masa Muscular Est.:* ${c1.muscleKg} kg ➔ ${c2.muscleKg} kg (${fmtDiff(c2.muscleKg - c1.muscleKg, " kg")})`,
-        `🦴 *Peso Magro:* ${c1.leanKg} kg ➔ ${c2.leanKg} kg (${fmtDiff(c2.leanKg - c1.leanKg, " kg")})`,
-        `📏 *Cintura:* ${c1.cintura} cm ➔ ${c2.cintura} cm (${fmtDiff(c2.cintura - c1.cintura, " cm")})`,
-        `📐 *Sumatoria 4 Pliegues:* ${c1.sum4} mm ➔ ${c2.sum4} mm (${fmtDiff(c2.sum4 - c1.sum4, " mm")})`,
-        `   • Bíceps: ${c1.biceps} ➔ ${c2.biceps} mm | Tríceps: ${c1.triceps} ➔ ${c2.triceps} mm`,
-        `   • Subescapular: ${c1.subescapular} ➔ ${c2.subescapular} mm | Suprailíaco: ${c1.suprailiaco} ➔ ${c2.suprailiaco} mm`,
-        `━━━━━━━━━━━━━━━━━━━━━━`,
-        `👨‍🏫 *${getStudentTrainer(st).nombre}* · ${getStudentTrainer(st).especialidad || "Personal Trainer"}`
-      ];
-      document.getElementById("compReportTextArea").value = lines.join("\n");
-    };
-
-    window.openBillingModal = function() {
-      const st = getActiveStudent();
-      const stats = getStudentCycleStats(st);
-      const trainer = getStudentTrainer(st);
-      const lines = [
-        `🏋️ *FULL GYM · ENTRENAMIENTO PERSONALIZADO*`,
-        `Hola *${st.nombre}*, te envío el resumen de tu mensualidad:`,
-        ``,
-        `📋 *Plan:* ${stats.plan.freq} días/semana (${stats.baseClasses} clases/mes)`,
-        `📅 *Inicio ciclo:* ${stats.plan.startDate}`,
-        `🔄 *Fecha renovación:* ${stats.plan.renewalDate}`,
-        `✅ *Clases realizadas:* ${stats.usedCount} de ${stats.totalAllowed}${stats.extraClasses > 0 ? ` (incluye +${stats.extraClasses} recuperativa)` : ""}`,
-        `💰 *Valor Mensualidad:* $${Number(stats.plan.price || 0).toLocaleString("es-CL")}`,
-        ``,
-        `Quedo atento para confirmar tu renovación y agendar tus próximos horarios 💪`,
-        `*${trainer.nombre}* · ${trainer.especialidad || "Personal Trainer"}`
-      ];
-      document.getElementById("billingModalTitle").textContent = `Cobro Mensual · ${st.nombre}`;
-      document.getElementById("billingTextArea").value = lines.join("\n");
-      document.getElementById("billingModal").classList.remove("hidden");
-    };
-
-    window.closeBillingModal = function() {
-      document.getElementById("billingModal").classList.add("hidden");
-    };
-
-    window.copyTextFromId = function(elId) {
-      const ta = document.getElementById(elId);
-      if (!ta) return;
-      ta.select();
-      ta.setSelectionRange(0, 99999);
       try {
-        document.execCommand("copy");
-        showToast("✓ Texto copiado al portapapeles");
-      } catch (e) {
-        showToast("⚠️ Selecciona el texto y cópialo manualmente");
+        for (const file of files) {
+          const buf = await readFileAsArrayBuffer(file);
+          const data = new Uint8Array(buf);
+          const workbook = XLSX.read(data, { type: "array", cellDates: true });
+          const att = extractAttendanceRecordsFromWorkbook(workbook);
+          const evs = extractRecordsFromWorkbook(workbook);
+          if (att.length > 0) newAttendance = newAttendance.concat(att);
+          if (evs.length > 0) newEvaluations = newEvaluations.concat(evs);
+        }
+
+        if (newAttendance.length > 0) importedAttendanceRecords = newAttendance;
+        if (newEvaluations.length > 0) importedExcelRecords = newEvaluations;
+
+        if (newAttendance.length > 0 || newEvaluations.length > 0) {
+          const parts = [];
+          if (newAttendance.length > 0) parts.push(`<strong>${newAttendance.length}</strong> de Asistencia (Inicio, Plan y Tomadas)`);
+          if (newEvaluations.length > 0) parts.push(`<strong>${newEvaluations.length}</strong> de Evaluaciones (pliegues y perímetros)`);
+          statusEl.innerHTML = `<span style="color:#6ee7b7;">✓ Detectados: ${parts.join(" y ")}.</span>`;
+          document.getElementById("excelSearchSection").style.display = "flex";
+          renderExcelStudentMatches();
+        } else {
+          statusEl.innerHTML = `<span style="color:#fda4af;">No se detectaron columnas de evaluaciones ni de asistencia en los archivos seleccionados.</span>`;
+          document.getElementById("excelSearchSection").style.display = "none";
+        }
+      } catch (err) {
+        statusEl.innerHTML = `<span style="color:#fda4af;">Error al procesar la planilla: ${err.message}</span>`;
       }
     };
 
