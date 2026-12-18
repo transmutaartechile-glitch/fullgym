@@ -3380,7 +3380,7 @@
                               </td>
                               <td>
                                 <input type="text" placeholder="Ej: Con pesos controlables bajos..." value="${currentNoteVal}"
-                                  onchange="updateCustomSlotField(${dIdx}, ${sIdx}, ${selWeek}, 'note', this.value, ${isM2})"
+                                  onchange="updateCustomSlotFieldForWeek(${dIdx}, ${sIdx}, ${selWeek}, 'note', this.value, ${isM2})"
                                   class="input" style="padding:5px 8px;" />
                               </td>
                               <td style="text-align:center;">
@@ -4071,6 +4071,288 @@
       } catch (err) {
         statusEl.innerHTML = `<span style="color:#fda4af;">Error al procesar la planilla: ${err.message}</span>`;
       }
+    };
+
+    window.renderExcelStudentMatches = function() {
+      const container = document.getElementById("excelMatchesContainer");
+      if (!container) return;
+      const q = normalizeColText(document.getElementById("excelStudentFilterInput")?.value || "");
+
+      const mergedMap = new Map();
+
+      importedExcelRecords.forEach((rec, idx) => {
+        const key = normalizeColText(rec.nombre);
+        if (!q || key.includes(q)) {
+          mergedMap.set(key, { key, nombre: rec.nombre, evalRec: rec, evalIdx: idx, attRec: null, attIdx: -1 });
+        }
+      });
+
+      importedAttendanceRecords.forEach((rec, idx) => {
+        const key = normalizeColText(rec.nombre);
+        if (!q || key.includes(q)) {
+          if (mergedMap.has(key)) {
+            const entry = mergedMap.get(key);
+            entry.attRec = rec;
+            entry.attIdx = idx;
+          } else {
+            mergedMap.set(key, { key, nombre: rec.nombre, evalRec: null, evalIdx: -1, attRec: rec, attIdx: idx });
+          }
+        }
+      });
+
+      const list = Array.from(mergedMap.values());
+      if (list.length === 0) {
+        container.innerHTML = `<p style="font-size:12px; color:var(--text-muted); margin:4px 0;">Sin coincidencias para "${q}".</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(entry => {
+        const hasEval = !!entry.evalRec;
+        const hasAtt = !!entry.attRec;
+        const attInfo = hasAtt
+          ? `<div style="font-size:11px; color:var(--sky); margin-top:3px;">
+               📅 Inicio de mes: <strong>${entry.attRec.startDate}</strong> ·
+               Plan: <strong>${entry.attRec.planTotalClasses} clases</strong> ·
+               Asistencia tomada: <strong>${entry.attRec.attended}</strong> ·
+               Quedan: <strong style="color:#6ee7b7;">${entry.attRec.remaining} clase(s)</strong>
+             </div>`
+          : "";
+        const evalInfo = hasEval
+          ? `<div style="font-size:11px; color:var(--text-main); margin-top:2px;">
+               📊 Última Eval (${entry.evalRec.lastDate}): <strong>${entry.evalRec.peso} kg</strong> ·
+               Cint: ${entry.evalRec.cintura}cm · Cad: ${entry.evalRec.cadera}cm (${entry.evalRec.evalCount} reg.)
+             </div>`
+          : "";
+
+        return `
+          <div class="card-inner" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-color:rgba(250,204,21,0.35);">
+            <div>
+              <strong style="color:var(--amber-light); font-size:13px;">${entry.nombre}</strong>
+              ${hasAtt ? `<span class="badge badge-sky" style="margin-left:4px;">Asistencia</span>` : ""}
+              ${hasEval ? `<span class="badge badge-blue" style="margin-left:4px;">Evaluación</span>` : ""}
+              ${attInfo}
+              ${evalInfo}
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              ${hasAtt && !hasEval ? `
+                <button type="button" onclick="applyAttendanceToNewOrExisting(${entry.attIdx}, false)" class="btn btn-amber btn-sm">+ Aplicar a Alumno</button>
+                <button type="button" onclick="applyAttendanceToNewOrExisting(${entry.attIdx}, true)" class="btn btn-emerald btn-sm">↻ Actualizar Ficha Activa</button>
+              ` : ""}
+              ${hasEval ? `
+                <button type="button" onclick="applyExcelRecordAsNewStudent(${entry.evalIdx}, ${entry.attIdx})" class="btn btn-amber btn-sm">+ Crear Alumno</button>
+                <button type="button" onclick="applyExcelRecordToActiveStudent(${entry.evalIdx}, ${entry.attIdx})" class="btn btn-emerald btn-sm">↻ Actualizar Ficha Activa</button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    function applyAttendanceFieldsToStudent(st, attRec) {
+      if (!st || !attRec) return;
+      if (!st.plan) st.plan = {};
+      st.plan.startDate = attRec.startDate || st.plan.startDate || getTodayISO();
+      st.plan.renewalDate = addOneCalendarMonth(st.plan.startDate);
+      st.plan.freq = attRec.freq || st.plan.freq || "3";
+      st.plan.customTotalClasses = Number(attRec.planTotalClasses) || getPlanMonthlyClasses(st.plan.freq);
+      st.plan.importedAttended = Math.max(0, Number(attRec.attended) || 0);
+      st.plan.price = st.plan.price || getDefaultPlanPrice(st.plan.freq);
+    }
+
+    window.applyAttendanceToNewOrExisting = function(attIdx, toActiveOnly = false) {
+      const attRec = importedAttendanceRecords[attIdx];
+      if (!attRec) return;
+
+      let target = toActiveOnly
+        ? getActiveStudent()
+        : db.students.find(s => normalizeColText(s.nombre) === normalizeColText(attRec.nombre));
+
+      if (!target) {
+        target = createDefaultStudent({
+          nombre: attRec.nombre,
+          trainerId: db.trainers[0]?.id || DEFAULT_TRAINER.id,
+          freq: attRec.freq || "3",
+          planStart: attRec.startDate || getTodayISO()
+        });
+        db.students.push(target);
+      }
+
+      applyAttendanceFieldsToStudent(target, attRec);
+      db.activeStudentId = target.id;
+      saveDB();
+      closeExcelImportModal();
+      renderAll();
+      showToast(`✓ Asistencia cargada para "${target.nombre}": ${attRec.attended}/${attRec.planTotalClasses} (Quedan ${attRec.remaining})`);
+    };
+
+    window.importAllExcelRecords = function(replaceExisting = false) {
+      if (importedExcelRecords.length === 0 && importedAttendanceRecords.length === 0) {
+        showToast("⚠️ Primero selecciona una o ambas planillas Excel");
+        return;
+      }
+
+      if (replaceExisting) {
+        db.students = [];
+        db.agenda = {};
+      }
+
+      let added = 0;
+      let updated = 0;
+
+      // 1. Importar Evaluaciones
+      importedExcelRecords.forEach((rec, idx) => {
+        const evalsList = (Array.isArray(rec.allEvals) && rec.allEvals.length > 0)
+          ? rec.allEvals.map((ev, eIdx) => ({
+              id: `ev_xls_${Date.now()}_${idx}_${eIdx}`,
+              ...ev
+            }))
+          : [{
+              id: `ev_xls_${Date.now()}_${idx}_0`,
+              date: rec.lastDate || getTodayISO(),
+              label: "Evaluación Importada (Planilla)",
+              peso: rec.peso,
+              cintura: rec.cintura,
+              cadera: rec.cadera,
+              biceps: rec.biceps,
+              triceps: rec.triceps,
+              subescapular: rec.subescapular,
+              suprailiaco: rec.suprailiaco
+            }];
+
+        const existing = db.students.find(s => normalizeColText(s.nombre) === normalizeColText(rec.nombre));
+        if (existing) {
+          if (rec.phone) existing.phone = rec.phone;
+          existing.sexo = rec.sexo || existing.sexo;
+          existing.edad = rec.edad || existing.edad;
+          existing.estatura = rec.estatura || existing.estatura;
+          existing.peso = rec.peso;
+          existing.evaluations = evalsList;
+          updated++;
+        } else {
+          const newSt = createDefaultStudent({
+            nombre: rec.nombre,
+            phone: rec.phone || "",
+            trainerId: db.trainers[0]?.id || DEFAULT_TRAINER.id,
+            sexo: rec.sexo || "M",
+            edad: rec.edad || 28,
+            estatura: rec.estatura || 1.75,
+            peso: rec.peso,
+            cintura: rec.cintura,
+            cadera: rec.cadera,
+            biceps: rec.biceps,
+            triceps: rec.triceps,
+            subescapular: rec.subescapular,
+            suprailiaco: rec.suprailiaco,
+            planStart: rec.lastDate || getTodayISO()
+          });
+          newSt.id = `st_xls_${Date.now()}_${idx}`;
+          newSt.evaluations = evalsList;
+          db.students.push(newSt);
+          added++;
+        }
+      });
+
+      // 2. Importar y fusionar Asistencia (Inicio de mes, Plan total y Clases tomadas)
+      let attApplied = 0;
+      importedAttendanceRecords.forEach((attRec, idx) => {
+        let existing = db.students.find(s => normalizeColText(s.nombre) === normalizeColText(attRec.nombre));
+        if (!existing) {
+          existing = createDefaultStudent({
+            nombre: attRec.nombre,
+            trainerId: db.trainers[0]?.id || DEFAULT_TRAINER.id,
+            freq: attRec.freq || "3",
+            planStart: attRec.startDate || getTodayISO()
+          });
+          existing.id = `st_att_${Date.now()}_${idx}`;
+          db.students.push(existing);
+          added++;
+        } else {
+          updated++;
+        }
+        applyAttendanceFieldsToStudent(existing, attRec);
+        attApplied++;
+      });
+
+      if (db.students.length > 0) {
+        db.activeStudentId = db.students[0].id;
+      }
+
+      saveDB();
+      closeExcelImportModal();
+      renderAll();
+      showToast(`✓ Importación lista: ${added} nuevos, ${updated} actualizados (${attApplied} con asistencia)`);
+    };
+
+    window.applyExcelRecordAsNewStudent = function(evalIdx, attIdx = -1) {
+      const rec = importedExcelRecords[evalIdx];
+      if (!rec) return;
+
+      const attRec = attIdx >= 0 ? importedAttendanceRecords[attIdx] : null;
+      const newSt = createDefaultStudent({
+        nombre: rec.nombre,
+        phone: rec.phone || "",
+        trainerId: db.trainers[0]?.id || DEFAULT_TRAINER.id,
+        sexo: rec.sexo || "M",
+        edad: rec.edad || 28,
+        estatura: rec.estatura || 1.75,
+        peso: rec.peso,
+        cintura: rec.cintura,
+        cadera: rec.cadera,
+        biceps: rec.biceps,
+        triceps: rec.triceps,
+        subescapular: rec.subescapular,
+        suprailiaco: rec.suprailiaco,
+        freq: attRec ? attRec.freq : "3",
+        planStart: attRec ? attRec.startDate : (rec.lastDate || getTodayISO())
+      });
+      newSt.evaluations = (Array.isArray(rec.allEvals) && rec.allEvals.length > 0)
+        ? rec.allEvals.map((ev, i) => ({ id: `ev_xls_${Date.now()}_${i}`, ...ev }))
+        : [{
+            id: "ev_xls_" + Date.now(),
+            date: rec.lastDate || getTodayISO(),
+            label: "Última Evaluación (Planilla Full Gym)",
+            peso: rec.peso, cintura: rec.cintura, cadera: rec.cadera,
+            biceps: rec.biceps, triceps: rec.triceps,
+            subescapular: rec.subescapular, suprailiaco: rec.suprailiaco
+          }];
+      if (attRec) applyAttendanceFieldsToStudent(newSt, attRec);
+
+      db.students.push(newSt);
+      db.activeStudentId = newSt.id;
+      saveDB();
+      closeExcelImportModal();
+      renderAll();
+      showToast(`✓ Alumno "${rec.nombre}" creado${attRec ? ` (Quedan ${attRec.remaining} clases)` : ""}`);
+    };
+
+    window.applyExcelRecordToActiveStudent = function(evalIdx, attIdx = -1) {
+      const rec = importedExcelRecords[evalIdx];
+      const st = getActiveStudent();
+      if (!rec || !st) return;
+
+      const attRec = attIdx >= 0 ? importedAttendanceRecords[attIdx] : null;
+      st.nombre = rec.nombre;
+      if (rec.phone) st.phone = rec.phone;
+      st.sexo = rec.sexo || st.sexo;
+      st.edad = rec.edad || st.edad;
+      st.estatura = rec.estatura || st.estatura;
+      st.peso = rec.peso;
+      st.evaluations = (Array.isArray(rec.allEvals) && rec.allEvals.length > 0)
+        ? rec.allEvals.map((ev, i) => ({ id: `ev_xls_${Date.now()}_${i}`, ...ev }))
+        : [{
+            id: "ev_xls_" + Date.now(),
+            date: rec.lastDate || getTodayISO(),
+            label: "Última Evaluación (Planilla Full Gym)",
+            peso: rec.peso, cintura: rec.cintura, cadera: rec.cadera,
+            biceps: rec.biceps, triceps: rec.triceps,
+            subescapular: rec.subescapular, suprailiaco: rec.suprailiaco
+          }];
+      if (attRec) applyAttendanceFieldsToStudent(st, attRec);
+
+      saveDB();
+      closeExcelImportModal();
+      renderAll();
+      showToast(`✓ Ficha actualizada${attRec ? ` (Asistencia: ${attRec.attended}/${attRec.planTotalClasses})` : ""}`);
     };
 
     window.sendWhatsAppFromId = function(elId) {
