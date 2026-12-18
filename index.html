@@ -979,11 +979,11 @@
       <div style="display:flex; flex-direction:column; gap:10px;">
         <div class="card-inner" style="border-color:rgba(59,130,246,0.5);">
           <label style="display:block; font-size:11.5px; font-weight:800; color:var(--amber-light); margin-bottom:5px;">
-            1. Selecciona tu archivo Excel (Ej: Evaluaciones - FULL GYM 2024 ROISVPF nov 2026.xls)
+            1. Selecciona tu archivo Excel (Evaluaciones o ASISTENCIA FULL GYM 2024.xlsx)
           </label>
           <input type="file" id="excelFileInput" accept=".xls,.xlsx,.csv" onchange="handleExcelFileUpload(event)" class="input" style="padding:6px;" />
           <div id="excelLoadStatus" style="font-size:11px; color:var(--text-muted); margin-top:5px;">
-            Lee todas las hojas/pestañas de alumnos y extrae automáticamente las evaluaciones registradas.
+            Detecta automáticamente planillas de <strong>Evaluaciones</strong> (pliegues y perímetros) y planillas de <strong>Asistencia</strong> (Inicio de mes, Plan y Asistencias tomadas).
           </div>
         </div>
 
@@ -2023,8 +2023,11 @@
 
     function getStudentCycleStats(student) {
       const plan = student.plan || { freq: "3", startDate: getTodayISO(), renewalDate: addOneCalendarMonth(getTodayISO()), price: 85000, extraClasses: 0 };
-      const baseClasses = getPlanMonthlyClasses(plan.freq);
+      const baseClasses = (plan.customTotalClasses && Number(plan.customTotalClasses) > 0)
+        ? Number(plan.customTotalClasses)
+        : getPlanMonthlyClasses(plan.freq);
       const extraClasses = Math.max(0, Number(plan.extraClasses) || 0);
+      const importedAttended = Math.max(0, Number(plan.importedAttended) || 0);
       const totalAllowed = baseClasses + extraClasses;
 
       let attendedInCycle = 0;
@@ -2054,15 +2057,18 @@
 
       cycleSessions.sort((a, b) => (a.date + a.hour).localeCompare(b.date + b.hour));
 
+      const totalAttended = importedAttended + attendedInCycle;
       const daysLeft = diffDaysFromToday(plan.renewalDate);
-      const remaining = Math.max(0, totalAllowed - attendedInCycle);
+      const remaining = Math.max(0, totalAllowed - totalAttended);
 
       return {
         plan,
         baseClasses,
         extraClasses,
+        importedAttended,
+        agendaAttended: attendedInCycle,
         totalAllowed,
-        usedCount: attendedInCycle,
+        usedCount: totalAttended,
         justifiedInCycle,
         absentInCycle,
         cycleSessions,
@@ -2414,7 +2420,10 @@
             <div class="card-inner">
               <span class="kicker">Clases Consumidas</span>
               <strong style="font-size:16px; color:var(--amber-light);">${stats.usedCount} / ${stats.totalAllowed}</strong>
-              <div style="font-size:11px; color:var(--text-muted);">Disponibles: ${stats.remaining} clase(s)</div>
+              <div style="font-size:11px; color:var(--text-muted);">
+                Quedan: <strong style="color:#6ee7b7;">${stats.remaining} clase(s)</strong>
+                ${stats.importedAttended > 0 ? `<br>(Planilla: ${stats.importedAttended} + Agenda: ${stats.agendaAttended})` : ""}
+              </div>
             </div>
             <div class="card-inner">
               <span class="kicker">Asistencia / Justif.</span>
@@ -2428,7 +2437,6 @@
             </div>
           </div>
 
-          <!-- RESUMEN DE FECHAS ASISTIDAS Y CLASES DEL PERÍODO -->
           <div id="resumenClasesPeriodo" class="card-inner" style="margin-top:12px; border-color:rgba(56,189,248,0.45); transition:box-shadow 0.3s ease;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
               <div>
@@ -2468,7 +2476,6 @@
           </div>
         </section>
 
-        <!-- CHECKLIST MAESTRO DE AVANCE (24 SEMANAS) -->
         <section class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div>
@@ -2515,7 +2522,6 @@
           </div>
         </section>
 
-        <!-- EVALUACIÓN ANTROPOMÉTRICA (4 PLIEGUES + PESO, CINTURA, CADERA) -->
         <section class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <div>
@@ -2550,107 +2556,6 @@
                 <span class="kicker">Sumatoria 4 Pliegues</span>
                 <strong style="font-size:16px; color:#7dd3fc;">${lastComp.sum4} mm</strong>
                 <div style="font-size:11px; color:var(--text-muted);">Var: <strong>${fmtDiff(lastComp.sum4 - firstComp.sum4, " mm")}</strong> | ICC: ${lastComp.whr} (${lastComp.whrRisk})</div>
-              </div>
-            </div>
-          ` : ""}
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Control / Fecha</th>
-                  <th>Peso</th>
-                  <th>Cint / Cad</th>
-                  <th>Bíc / Tríc / Sub / Sup (mm)</th>
-                  <th>Σ 4 Pliegues</th>
-                  <th>% Grasa</th>
-                  <th>Peso Magro</th>
-                  <th>Masa Musc.</th>
-                  <th class="no-print">Acción</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${evals.map((ev, idx) => {
-                  const c = calcBodyComposition(ev, student);
-                  return `
-                    <tr>
-                      <td><strong>${ev.label}</strong><br><span style="font-size:10.5px; color:var(--text-muted);">${ev.date}</span></td>
-                      <td><strong>${c.peso} kg</strong></td>
-                      <td>${c.cintura} / ${c.cadera} cm<br><span style="font-size:10px; color:var(--text-muted);">ICC: ${c.whr}</span></td>
-                      <td>${c.biceps} / ${c.triceps} / ${c.subescapular} / ${c.suprailiaco}</td>
-                      <td><strong>${c.sum4} mm</strong></td>
-                      <td><span class="badge badge-amber">${c.fatPct}%</span> (${c.fatKg} kg)</td>
-                      <td><strong>${c.leanKg} kg</strong></td>
-                      <td><span class="badge badge-emerald">${c.muscleKg} kg</span> (${c.musclePct}%)</td>
-                      <td class="no-print" style="white-space:nowrap;">
-                        <button onclick="openEvalModal(${idx})" class="btn btn-dark btn-sm" title="Editar evaluación">✏️ Editar</button>
-                        ${evals.length > 1 ? `<button onclick="deleteEvaluation(${idx})" class="btn btn-danger btn-sm" title="Eliminar">🗑</button>` : ""}
-                      </td>
-                    </tr>
-                  `;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
-
-          ${evals.length >= 2 && firstComp && lastComp ? `
-            <div class="card-inner" style="margin-top:12px; border-color:var(--emerald);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-                <div>
-                  <span class="kicker">Comparativa Automática Activa (${evals.length} Evaluaciones)</span>
-                  <strong style="font-size:13px;">${evals[0].label} (${evals[0].date}) ➔ ${evals[evals.length - 1].label} (${evals[evals.length - 1].date})</strong>
-                </div>
-                <button onclick="openCompReportModal()" class="btn btn-emerald btn-sm no-print">💬 Ver / Enviar Informe Completo</button>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Indicador</th>
-                      <th>1ª Eval. (${evals[0].date})</th>
-                      <th>Última Eval. (${evals[evals.length - 1].date})</th>
-                      <th>Diferencia / Progreso</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>Peso Corporal</strong></td>
-                      <td>${firstComp.peso} kg</td>
-                      <td>${lastComp.peso} kg</td>
-                      <td><strong>${fmtDiff(lastComp.peso - firstComp.peso, " kg")}</strong></td>
-                    </tr>
-                    <tr>
-                      <td><strong>% Grasa Corporal</strong></td>
-                      <td>${firstComp.fatPct}% (${firstComp.fatKg} kg)</td>
-                      <td>${lastComp.fatPct}% (${lastComp.fatKg} kg)</td>
-                      <td><span class="badge ${lastComp.fatPct <= firstComp.fatPct ? 'badge-emerald' : 'badge-rose'}">${fmtDiff(lastComp.fatPct - firstComp.fatPct, "%")}</span></td>
-                    </tr>
-                    <tr>
-                      <td><strong>Masa Muscular Estimada</strong></td>
-                      <td>${firstComp.muscleKg} kg (${firstComp.musclePct}%)</td>
-                      <td>${lastComp.muscleKg} kg (${lastComp.musclePct}%)</td>
-                      <td><span class="badge ${lastComp.muscleKg >= firstComp.muscleKg ? 'badge-emerald' : 'badge-rose'}">${fmtDiff(lastComp.muscleKg - firstComp.muscleKg, " kg")}</span></td>
-                    </tr>
-                    <tr>
-                      <td><strong>Peso Magro</strong></td>
-                      <td>${firstComp.leanKg} kg</td>
-                      <td>${lastComp.leanKg} kg</td>
-                      <td><strong>${fmtDiff(lastComp.leanKg - firstComp.leanKg, " kg")}</strong></td>
-                    </tr>
-                    <tr>
-                      <td><strong>Perímetro Cintura / Cadera</strong></td>
-                      <td>${firstComp.cintura} / ${firstComp.cadera} cm</td>
-                      <td>${lastComp.cintura} / ${lastComp.cadera} cm</td>
-                      <td>Cint: <strong>${fmtDiff(lastComp.cintura - firstComp.cintura, " cm")}</strong> · Cad: <strong>${fmtDiff(lastComp.cadera - firstComp.cadera, " cm")}</strong></td>
-                    </tr>
-                    <tr>
-                      <td><strong>Sumatoria 4 Pliegues</strong></td>
-                      <td>${firstComp.sum4} mm</td>
-                      <td>${lastComp.sum4} mm</td>
-                      <td><span class="badge ${lastComp.sum4 <= firstComp.sum4 ? 'badge-emerald' : 'badge-rose'}">${fmtDiff(lastComp.sum4 - firstComp.sum4, " mm")}</span></td>
-                    </tr>
-                  </tbody>
-                </table>
               </div>
             </div>
           ` : ""}
@@ -2758,6 +2663,7 @@
       st.plan.startDate = today;
       st.plan.renewalDate = addOneCalendarMonth(today);
       st.plan.extraClasses = 0;
+      st.plan.importedAttended = 0;
       saveDB();
       renderAll();
       showToast(`✓ Mensualidad renovada hasta ${st.plan.renewalDate}`);
@@ -3811,6 +3717,8 @@
     // =========================================================================
     // IMPORTADOR EXCEL (.XLS / .XLSX / .CSV)
     // =========================================================================
+    let importedAttendanceRecords = [];
+
     function normalizeColText(str) {
       return String(str || "")
         .toLowerCase()
@@ -3853,7 +3761,7 @@
 
     window.openExcelImportModal = function() {
       document.getElementById("excelImportModal").classList.remove("hidden");
-      if (importedExcelRecords.length > 0) {
+      if (importedExcelRecords.length > 0 || importedAttendanceRecords.length > 0) {
         document.getElementById("excelSearchSection").style.display = "flex";
         renderExcelStudentMatches();
       }
@@ -4020,6 +3928,100 @@
       return Array.from(recordsByStudent.values());
     }
 
+    function extractAttendanceRecordsFromWorkbook(workbook) {
+      const recordsByStudent = new Map();
+
+      workbook.SheetNames.forEach(sheetName => {
+        const sheet = workbook.Sheets[sheetName];
+        if (!sheet) return;
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+        if (!rows || rows.length < 2) return;
+
+        let headerRowIdx = -1;
+        let colName = -1;
+        let colStart = -1;
+        let colPlan = -1;
+        let colAsistencia = -1;
+
+        for (let r = 0; r < Math.min(20, rows.length); r++) {
+          const row = rows[r];
+          if (!row) continue;
+          let foundName = -1, foundStart = -1, foundPlan = -1, foundAsis = -1;
+          for (let c = 0; c < row.length; c++) {
+            const txt = normalizeColText(row[c]);
+            if (!txt) continue;
+            if (foundName === -1 && (txt.includes("nombre") || txt.includes("alumno") || txt.includes("cliente"))) foundName = c;
+            if (foundStart === -1 && (txt.includes("inicio") || txt.includes("contrat") || txt.includes("fecha"))) foundStart = c;
+            if (foundPlan === -1 && (txt.includes("plan") || txt.includes("clases"))) foundPlan = c;
+            if (foundAsis === -1 && (txt.includes("asistencia") || txt.includes("asistida") || txt.includes("tomada"))) foundAsis = c;
+          }
+          if (foundName !== -1 && (foundPlan !== -1 || foundAsis !== -1)) {
+            headerRowIdx = r;
+            colName = foundName;
+            colStart = foundStart;
+            colPlan = foundPlan;
+            colAsistencia = foundAsis;
+            break;
+          }
+        }
+
+        if (headerRowIdx === -1) return;
+
+        for (let r = headerRowIdx + 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!row) continue;
+          const rawName = String(row[colName] || "").trim();
+          if (!rawName || rawName.length < 2) continue;
+          const normName = normalizeColText(rawName);
+          if (normName === "total" || normName === "totales" || normName.includes("resumen")) continue;
+
+          const rawStart = colStart !== -1 ? row[colStart] : "";
+          const startDate = rawStart ? parseExcelDateVal(rawStart) : getTodayISO();
+
+          let planTotalClasses = 12;
+          let freqGuess = "3";
+          if (colPlan !== -1) {
+            const rawPlanStr = String(row[colPlan] || "").trim();
+            const parsedNum = parseNum(rawPlanStr);
+            if (parsedNum && parsedNum > 0) {
+              if (parsedNum <= 5) {
+                freqGuess = String(Math.round(parsedNum));
+                planTotalClasses = getPlanMonthlyClasses(freqGuess);
+              } else {
+                planTotalClasses = Math.round(parsedNum);
+                if (planTotalClasses <= 9) freqGuess = "2";
+                else if (planTotalClasses <= 13) freqGuess = "3";
+                else if (planTotalClasses <= 18) freqGuess = "4";
+                else freqGuess = "5";
+              }
+            }
+          }
+
+          let attended = 0;
+          if (colAsistencia !== -1) {
+            const rawAsis = parseNum(row[colAsistencia]);
+            if (rawAsis !== null && rawAsis >= 0) attended = Math.round(rawAsis);
+          }
+
+          const remaining = Math.max(0, planTotalClasses - attended);
+
+          recordsByStudent.set(normName, {
+            isAttendance: true,
+            nombre: rawName,
+            startDate,
+            renewalDate: addOneCalendarMonth(startDate),
+            planTotalClasses,
+            freq: freqGuess,
+            attended,
+            remaining,
+            sheetName
+          });
+        }
+      });
+
+      return Array.from(recordsByStudent.values());
+    }
+
     window.handleExcelFileUpload = function(event) {
       const file = event.target.files?.[0];
       const statusEl = document.getElementById("excelLoadStatus");
@@ -4036,15 +4038,20 @@
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: "array", cellDates: true });
-          importedExcelRecords = extractRecordsFromWorkbook(workbook);
+          importedAttendanceRecords = extractAttendanceRecordsFromWorkbook(workbook);
+          importedExcelRecords = importedAttendanceRecords.length > 0 ? [] : extractRecordsFromWorkbook(workbook);
 
-          if (importedExcelRecords.length === 0) {
-            statusEl.innerHTML = `<span style="color:#fda4af;">No se detectaron filas de evaluaciones en las hojas del archivo.</span>`;
-            document.getElementById("excelSearchSection").style.display = "none";
-          } else {
+          if (importedAttendanceRecords.length > 0) {
+            statusEl.innerHTML = `<span style="color:#6ee7b7;">✓ Planilla de <strong>Asistencia</strong> detectada: <strong>${importedAttendanceRecords.length} alumno(s)</strong> (Inicio de mes, Plan y Clases tomadas).</span>`;
+            document.getElementById("excelSearchSection").style.display = "flex";
+            renderExcelStudentMatches();
+          } else if (importedExcelRecords.length > 0) {
             statusEl.innerHTML = `<span style="color:#6ee7b7;">✓ Se encontraron <strong>${importedExcelRecords.length} alumno(s)</strong> en "${file.name}" con sus evaluaciones.</span>`;
             document.getElementById("excelSearchSection").style.display = "flex";
             renderExcelStudentMatches();
+          } else {
+            statusEl.innerHTML = `<span style="color:#fda4af;">No se detectaron columnas de evaluaciones ni de asistencia (Nombre, Inicio de mes, Plan, Asistencia).</span>`;
+            document.getElementById("excelSearchSection").style.display = "none";
           }
         } catch (err) {
           statusEl.innerHTML = `<span style="color:#fda4af;">Error al procesar la planilla: ${err.message}</span>`;
@@ -4057,10 +4064,41 @@
       const container = document.getElementById("excelMatchesContainer");
       if (!container) return;
       const q = normalizeColText(document.getElementById("excelStudentFilterInput")?.value || "");
+
+      if (importedAttendanceRecords.length > 0) {
+        const matches = q
+          ? importedAttendanceRecords.filter(rec => normalizeColText(rec.nombre).includes(q))
+          : importedAttendanceRecords;
+
+        if (matches.length === 0) {
+          container.innerHTML = `<p style="font-size:12px; color:var(--text-muted); margin:4px 0;">Sin coincidencias para "${q}".</p>`;
+          return;
+        }
+
+        container.innerHTML = matches.map(rec => {
+          const origIndex = importedAttendanceRecords.indexOf(rec);
+          return `
+            <div class="card-inner" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-color:rgba(56,189,248,0.45);">
+              <div>
+                <strong style="color:var(--amber-light); font-size:13px;">${rec.nombre}</strong>
+                <span class="badge badge-sky" style="margin-left:4px;">Inicio: ${rec.startDate}</span>
+                <div style="font-size:11px; color:var(--text-main); margin-top:2px;">
+                  Plan: <strong>${rec.planTotalClasses} clases</strong> · Asistencia tomada: <strong>${rec.attended}</strong> · Quedan: <strong style="color:#6ee7b7;">${rec.remaining} clases</strong>
+                </div>
+              </div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button type="button" onclick="applyAttendanceRecordToStudent(${origIndex}, true)" class="btn btn-amber btn-sm">+ Crear / Actualizar</button>
+                <button type="button" onclick="applyAttendanceRecordToStudent(${origIndex}, false)" class="btn btn-emerald btn-sm">↻ Aplicar a Ficha Activa</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+        return;
+      }
+
       const matches = q
         ? importedExcelRecords.filter(rec => normalizeColText(rec.nombre).includes(q))
         : importedExcelRecords;
-
       if (matches.length === 0) {
         container.innerHTML = `<p style="font-size:12px; color:var(--text-muted); margin:4px 0;">Sin coincidencias para "${q}".</p>`;
         return;
@@ -4090,7 +4128,83 @@
       }).join("");
     };
 
+    window.applyAttendanceRecordToStudent = function(recIdx, matchByName = true) {
+      const rec = importedAttendanceRecords[recIdx];
+      if (!rec) return;
+      let target = matchByName
+        ? db.students.find(s => normalizeColText(s.nombre) === normalizeColText(rec.nombre))
+        : getActiveStudent();
+
+      if (!target && matchByName) {
+        target = createDefaultStudent({
+          nombre: rec.nombre,
+          trainerId: db.trainers[0]?.id || DEFAULT_TRAINER.id,
+          freq: rec.freq,
+          planStart: rec.startDate
+        });
+        db.students.push(target);
+      }
+
+      target.plan = {
+        ...target.plan,
+        freq: rec.freq,
+        startDate: rec.startDate,
+        renewalDate: rec.renewalDate,
+        customTotalClasses: rec.planTotalClasses,
+        importedAttended: rec.attended,
+        price: target.plan?.price || getDefaultPlanPrice(rec.freq)
+      };
+      db.activeStudentId = target.id;
+      saveDB();
+      closeExcelImportModal();
+      closeStudentModal();
+      renderAll();
+      showToast(`✓ Asistencia de ${target.nombre}: ${rec.attended}/${rec.planTotalClasses} (quedan ${rec.remaining})`);
+    };
+
     window.importAllExcelRecords = function(replaceExisting = false) {
+      if (importedAttendanceRecords.length > 0) {
+        if (replaceExisting) {
+          db.students = [];
+          db.agenda = {};
+        }
+        let added = 0;
+        let updated = 0;
+        importedAttendanceRecords.forEach((rec, idx) => {
+          const existing = db.students.find(s => normalizeColText(s.nombre) === normalizeColText(rec.nombre));
+          if (existing) {
+            existing.plan = {
+              ...existing.plan,
+              freq: rec.freq,
+              startDate: rec.startDate,
+              renewalDate: rec.renewalDate,
+              customTotalClasses: rec.planTotalClasses,
+              importedAttended: rec.attended
+            };
+            updated++;
+          } else {
+            const newSt = createDefaultStudent({
+              nombre: rec.nombre,
+              trainerId: db.trainers[0]?.id || DEFAULT_TRAINER.id,
+              freq: rec.freq,
+              planStart: rec.startDate
+            });
+            newSt.id = `st_asis_${Date.now()}_${idx}`;
+            newSt.plan.customTotalClasses = rec.planTotalClasses;
+            newSt.plan.importedAttended = rec.attended;
+            db.students.push(newSt);
+            added++;
+          }
+        });
+        if (db.students.length > 0) db.activeStudentId = db.students[0].id;
+        saveDB();
+        closeExcelImportModal();
+        closeStudentModal();
+        renderAll();
+        showToast(`✓ Asistencia importada: ${added} nuevos, ${updated} actualizados`);
+        return;
+      }
+
       if (!importedExcelRecords || importedExcelRecords.length === 0) {
         showToast("⚠️ Primero selecciona una planilla Excel");
         return;
