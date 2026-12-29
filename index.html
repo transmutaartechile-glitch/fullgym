@@ -574,6 +574,7 @@
         <button onclick="document.getElementById('restoreJsonInput').click()" class="btn btn-dark" title="Restaurar copia de seguridad .json">📥 Restaurar BD</button>
         <input type="file" id="restoreJsonInput" accept=".json" style="display:none;" onchange="importLocalBackupJSON(event)" />
         <button type="button" id="cloudSyncHeaderBtn" onclick="openCloudConfigModal()" class="btn btn-dark" title="Conectar y sincronizar con Supabase (Base de datos gratis en la nube)">☁️ Nube DB</button>
+        <button type="button" id="notificationsHeaderBtn" onclick="openNotificationsModal()" class="btn btn-dark" title="Ver y editar renovaciones y continuación de planes">🔔 Notificaciones</button>
         <button type="button" id="toggleMobilePreviewBtn" onclick="toggleMobilePreview()" class="btn btn-dark" title="Alternar entre vista PC y vista Móvil">📱 Vista Móvil</button>
         <button onclick="openStudentModal(false)" class="btn btn-amber">+ Nuevo Alumno</button>
       </div>
@@ -591,9 +592,6 @@
 
   <!-- STICKY RIBBON: ALUMNO SELECCIONADO VISIBLE AL DESPLAZARSE -->
   <div id="stickyStudentRibbon" class="sticky-student-ribbon no-print"></div>
-
-  <!-- ALERT BANNER (RENEWALS) -->
-  <div id="globalAlertBar" class="main-wrap no-print" style="padding-bottom:0;"></div>
 
   <!-- MAIN CONTENT AREA -->
   <main id="appMainContent" class="main-wrap"></main>
@@ -1041,6 +1039,20 @@
     </div>
   </div>
 
+  <!-- MODAL: VENTANA APARTE DE NOTIFICACIONES Y CONTINUACIÓN DE PLANES -->
+  <div id="notificationsModal" class="modal-backdrop hidden no-print">
+    <div class="modal-panel" style="max-width:740px; border-color:var(--amber);">
+      <div class="modal-header">
+        <div>
+          <span class="kicker">Renovaciones y Continuación de Planes</span>
+          <h3 style="margin:0; font-size:16px; font-weight:800;">🔔 Notificaciones de Vencimiento</h3>
+        </div>
+        <button onclick="closeNotificationsModal()" class="btn btn-dark btn-sm">✕</button>
+      </div>
+      <div id="notificationsModalBody" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </div>
+
 </div>
   <!-- TOAST -->
   <div id="toast" class="toast no-print">✓ Guardado</div>
@@ -1207,11 +1219,11 @@
 
     function getDefaultPlanPrice(freq) {
       const f = String(freq);
-      if (f === "2") return 65000;
-      if (f === "3") return 85000;
-      if (f === "4") return 105000;
-      if (f === "5") return 130000;
-      return 85000;
+      if (f === "2") return 33000;
+      if (f === "3") return 43000;
+      if (f === "4") return 53000;
+      if (f === "5") return 63000;
+      return 43000;
     }
 
     function getWeekDays(weekOffset = 0) {
@@ -1483,7 +1495,7 @@
           freq: String(freq),
           startDate: planStart,
           renewalDate: addOneCalendarMonth(planStart),
-          price: Number(price) || getDefaultPlanPrice(freq),
+          price: getDefaultPlanPrice(freq),
           extraClasses: 0
         },
         completedWeeks: {},
@@ -1716,8 +1728,10 @@
         if (!Array.isArray(st.evaluations)) st.evaluations = [];
         if (!st.plan) {
           const t = getTodayISO();
-          st.plan = { freq: "3", startDate: t, renewalDate: addOneCalendarMonth(t), price: 85000, extraClasses: 0 };
+          st.plan = { freq: "3", startDate: t, renewalDate: addOneCalendarMonth(t), price: getDefaultPlanPrice("3"), extraClasses: 0 };
         }
+        // Corregir valores de planes para todos los registros según nueva tarifa oficial
+        st.plan.price = getDefaultPlanPrice(st.plan.freq);
         ensureStudentCustomPlan(st);
         syncAutoChecklistFromAttendance(st);
       });
@@ -2226,49 +2240,167 @@
     }
 
     function renderGlobalAlerts() {
-      const bar = document.getElementById("globalAlertBar");
-      if (!bar) return;
+      const btn = document.getElementById("notificationsHeaderBtn");
       const alerts = [];
       db.students.forEach(st => {
         const stats = getStudentCycleStats(st);
         if (stats.daysLeft <= 7) {
-          const isExp = stats.daysLeft < 0;
-          alerts.push({
-            id: st.id,
-            nombre: st.nombre,
-            isExp,
-            msg: isExp
-              ? `Mensualidad VENCIDA hace ${Math.abs(stats.daysLeft)} día(s) (${stats.plan.renewalDate})`
-              : `Vence en ${stats.daysLeft} día(s) (${stats.plan.renewalDate}) · Clases: ${stats.usedCount}/${stats.totalAllowed}`
-          });
+          alerts.push({ id: st.id, isExp: stats.daysLeft < 0 });
         }
       });
 
-      if (alerts.length === 0) {
-        bar.innerHTML = "";
+      if (btn) {
+        if (alerts.length > 0) {
+          btn.textContent = `🔔 Notificaciones (${alerts.length})`;
+          btn.className = "btn btn-amber";
+        } else {
+          btn.textContent = "🔔 Notificaciones";
+          btn.className = "btn btn-dark";
+        }
+      }
+    }
+
+    window.openNotificationsModal = function() {
+      renderNotificationsModalBody();
+      document.getElementById("notificationsModal").classList.remove("hidden");
+    };
+
+    window.closeNotificationsModal = function() {
+      document.getElementById("notificationsModal").classList.add("hidden");
+    };
+
+    window.renderNotificationsModalBody = function() {
+      const body = document.getElementById("notificationsModalBody");
+      if (!body) return;
+
+      const list = db.students
+        .map(st => ({ st, stats: getStudentCycleStats(st) }))
+        .filter(item => item.stats.daysLeft <= 7)
+        .sort((a, b) => a.stats.daysLeft - b.stats.daysLeft);
+
+      if (list.length === 0) {
+        body.innerHTML = `
+          <div class="card-inner" style="text-align:center; padding:18px;">
+            <strong style="color:#6ee7b7;">✓ Todos los planes están al día</strong>
+            <p style="font-size:12px; color:var(--text-muted); margin:4px 0 0 0;">No hay alumnos vencidos ni por vencer en los próximos 7 días.</p>
+          </div>
+        `;
         return;
       }
 
-      bar.innerHTML = `
-        <div class="card" style="border-color:var(--amber); background:rgba(245,158,11,0.08); padding:10px 14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div>
-              <span class="kicker">🔔 Notificación de Renovaciones (≤ 7 días) · Haz clic en un alumno para ir a su resumen de clases</span>
-              ${alerts.map(a => `
-                <div style="font-size:12px; margin-top:4px;">
-                  <a href="#resumenClasesPeriodo" onclick="goToStudentClassSummary('${a.id}'); return false;"
-                    style="color:var(--sky); font-weight:800; text-decoration:underline; cursor:pointer;">
-                    👤 ${a.nombre} ➔
-                  </a>
-                  <span style="color:${a.isExp ? '#fda4af' : '#fbbf24'};">${a.msg}</span>
+      body.innerHTML = list.map(({ st, stats }) => {
+        const isExp = stats.daysLeft < 0;
+        const msg = isExp
+          ? `VENCIDA hace ${Math.abs(stats.daysLeft)} día(s)`
+          : `Vence en ${stats.daysLeft} día(s)`;
+        return `
+          <div class="card-inner" style="border-color:${isExp ? 'var(--rose)' : 'var(--amber)'}; display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <div>
+                <a href="#resumenClasesPeriodo" onclick="closeNotificationsModal(); goToStudentClassSummary('${st.id}'); return false;"
+                  style="color:var(--sky); font-weight:800; font-size:13.5px; text-decoration:underline; cursor:pointer;">
+                  👤 ${st.nombre} ➔
+                </a>
+                <span class="badge ${isExp ? 'badge-rose' : 'badge-amber'}" style="margin-left:6px;">${msg}</span>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                  Clases tomadas en el ciclo: <strong>${stats.usedCount} / ${stats.totalAllowed}</strong> · Quedan: <strong>${stats.remaining}</strong>
                 </div>
-              `).join("")}
+              </div>
+              <button type="button" onclick="openBillingModalForStudent('${st.id}')" class="btn btn-emerald btn-sm">💬 Cobro WhatsApp</button>
             </div>
-            <button onclick="openBillingModal()" class="btn btn-emerald btn-sm">💬 Enviar Cobro WhatsApp</button>
+
+            <div class="grid-4" style="align-items:end;">
+              <div>
+                <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-muted); margin-bottom:2px;">Plan Semanal</label>
+                <select id="notif_freq_${st.id}" onchange="syncNotifPricePreview('${st.id}', this.value)" class="select" style="padding:5px 6px; font-size:11.5px;">
+                  <option value="2" ${String(stats.plan.freq) === "2" ? "selected" : ""}>2 días/sem (8 cl.)</option>
+                  <option value="3" ${String(stats.plan.freq) === "3" ? "selected" : ""}>3 días/sem (12 cl.)</option>
+                  <option value="4" ${String(stats.plan.freq) === "4" ? "selected" : ""}>4 días/sem (16 cl.)</option>
+                  <option value="5" ${String(stats.plan.freq) === "5" ? "selected" : ""}>5 días/sem (25 cl.)</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block; font-size:10.5px; font-weight:700; color:var(--amber-light); margin-bottom:2px;">Inicio Continuación</label>
+                <input type="date" id="notif_start_${st.id}" value="${stats.plan.startDate}"
+                  onchange="syncNotifRenewalPreview('${st.id}', this.value)" class="input" style="padding:5px 6px; font-size:11.5px;" />
+              </div>
+              <div>
+                <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-muted); margin-bottom:2px;">Término / Renov.</label>
+                <input type="date" id="notif_end_${st.id}" value="${stats.plan.renewalDate}" class="input" style="padding:5px 6px; font-size:11.5px;" />
+              </div>
+              <div>
+                <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-muted); margin-bottom:2px;">Valor ($ CLP)</label>
+                <input type="number" id="notif_price_${st.id}" step="1000" value="${Number(stats.plan.price) || getDefaultPlanPrice(stats.plan.freq)}" class="input" style="padding:5px 6px; font-size:11.5px;" />
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap;">
+              <button type="button" onclick="saveStudentPlanFromNotifications('${st.id}')" class="btn btn-blue btn-sm">💾 Guardar Continuación</button>
+              <button type="button" onclick="quickRenewFromNotifications('${st.id}')" class="btn btn-amber btn-sm">↻ Renovar Hoy (+1 Mes)</button>
+            </div>
           </div>
-        </div>
-      `;
-    }
+        `;
+      }).join("");
+    };
+
+    window.syncNotifPricePreview = function(studentId, newFreq) {
+      const priceEl = document.getElementById(`notif_price_${studentId}`);
+      if (priceEl) priceEl.value = getDefaultPlanPrice(newFreq);
+    };
+
+    window.syncNotifRenewalPreview = function(studentId, newStart) {
+      if (!newStart) return;
+      const endEl = document.getElementById(`notif_end_${studentId}`);
+      if (endEl) endEl.value = addOneCalendarMonth(newStart);
+    };
+
+    window.saveStudentPlanFromNotifications = function(studentId) {
+      const st = db.students.find(s => s.id === studentId);
+      if (!st) return;
+      const freq = document.getElementById(`notif_freq_${studentId}`)?.value || st.plan.freq;
+      const startDate = document.getElementById(`notif_start_${studentId}`)?.value || st.plan.startDate;
+      const renewalDate = document.getElementById(`notif_end_${studentId}`)?.value || addOneCalendarMonth(startDate);
+      const price = parseInt(document.getElementById(`notif_price_${studentId}`)?.value, 10) || getDefaultPlanPrice(freq);
+
+      st.plan.freq = String(freq);
+      st.plan.startDate = startDate;
+      st.plan.renewalDate = renewalDate;
+      st.plan.price = price;
+      st.plan.customTotalClasses = getPlanMonthlyClasses(freq);
+
+      saveDB();
+      renderAll();
+      renderNotificationsModalBody();
+      showToast(`✓ Continuación de plan guardada para ${st.nombre}`);
+    };
+
+    window.quickRenewFromNotifications = function(studentId) {
+      const st = db.students.find(s => s.id === studentId);
+      if (!st) return;
+      const freq = document.getElementById(`notif_freq_${studentId}`)?.value || st.plan.freq;
+      const price = parseInt(document.getElementById(`notif_price_${studentId}`)?.value, 10) || getDefaultPlanPrice(freq);
+      const today = getTodayISO();
+
+      st.plan.freq = String(freq);
+      st.plan.startDate = today;
+      st.plan.renewalDate = addOneCalendarMonth(today);
+      st.plan.price = price;
+      st.plan.customTotalClasses = getPlanMonthlyClasses(freq);
+      st.plan.extraClasses = 0;
+      st.plan.importedAttended = 0;
+
+      saveDB();
+      renderAll();
+      renderNotificationsModalBody();
+      showToast(`✓ Plan renovado para ${st.nombre} hasta ${st.plan.renewalDate}`);
+    };
+
+    window.openBillingModalForStudent = function(studentId) {
+      db.activeStudentId = studentId;
+      saveDB();
+      closeNotificationsModal();
+      openBillingModal();
+    };
 
     function renderAll() {
       renderTopBar();
@@ -2281,9 +2413,6 @@
       else if (currentTab === "rutinas") renderRutinasTab(st);
     }
 
-    // =========================================================================
-    // TAB 1: FICHA, MENSUALIDAD, CHECKLIST 24 SEMANAS Y ANTROPOMETRÍA
-    // =========================================================================
     window.goToStudentClassSummary = function(studentId) {
       db.activeStudentId = studentId;
       currentTab = "ficha";
@@ -2479,46 +2608,32 @@
         <section class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div>
-              <span class="kicker">Progresión Macrociclo 6 Meses (${daysPerWeek} Días / Semana según Plan)</span>
-              <h3 class="section-title" style="font-size:15px;">Checklist Maestro de Avance (24 Semanas · ${daysPerWeek} Días/Sem)</h3>
+              <span class="kicker">Control de Asistencia · Último Período Contratado (${stats.plan.startDate} al ${stats.plan.renewalDate})</span>
+              <h3 class="section-title" style="font-size:15px;">Informe de Asistencia del Período (${stats.usedCount} / ${stats.totalAllowed} Clases)</h3>
+              <p class="section-desc">Resumen listo para enviar por WhatsApp con fechas asistidas, justificadas y clases disponibles.</p>
             </div>
-            <span class="badge badge-emerald">${completedSessionsCount} / ${totalSessionsGoal} Días (${completedWeeksCount}/24 Semanas · ${pctDone}%)</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" class="no-print">
+              <button type="button" onclick="openPeriodAttendanceReportModal()" class="btn btn-amber btn-sm">📋 Ver / Copiar Informe</button>
+              <button type="button" onclick="sendAttendanceSummaryWhatsApp()" class="btn btn-emerald btn-sm">💬 Enviar por WhatsApp</button>
+            </div>
           </div>
 
-          <div class="week-grid">
-            ${monthsMeta.map(mm => `
-              <div class="week-box">
-                <div style="font-size:11px; font-weight:800; color:var(--amber-light);">${mm.title}</div>
-                <div style="font-size:10px; color:var(--text-muted); margin-bottom:6px;">${mm.sub}</div>
-                <div class="week-subgrid">
-                  ${[1, 2, 3, 4].map(w => {
-                    let doneInWeek = 0;
-                    for (let d = 1; d <= daysPerWeek; d++) {
-                      if (student.completedWeeks?.[`m${mm.m}_w${w}_d${d}`]) doneInWeek++;
-                    }
-                    const weekFull = doneInWeek === daysPerWeek;
-                    return `
-                      <div class="week-day-pill" style="${weekFull ? 'border-color:var(--emerald); background:rgba(16,185,129,0.12);' : ''}">
-                        <div style="font-size:9.5px; font-weight:800; color:${weekFull ? '#6ee7b7' : 'var(--fg-blue-light)'}; margin-bottom:3px;">Sem ${w}</div>
-                        <div class="week-days-row">
-                          ${Array.from({ length: daysPerWeek }, (_, idx) => {
-                            const d = idx + 1;
-                            const dKey = `m${mm.m}_w${w}_d${d}`;
-                            const isChk = !!student.completedWeeks?.[dKey];
-                            return `
-                              <div style="display:flex; flex-direction:column; align-items:center; gap:1px;">
-                                <span style="font-size:8px; color:var(--text-muted);">D${d}</span>
-                                <button onclick="toggleMasterWeek('${dKey}')" class="chk-btn chk-btn-sm ${isChk ? 'checked' : ''}" title="Mes ${mm.m} · Semana ${w} · Día ${d}">✓</button>
-                              </div>
-                            `;
-                          }).join("")}
-                        </div>
-                      </div>
-                    `;
-                  }).join("")}
-                </div>
-              </div>
-            `).join("")}
+          <div class="grid-3" style="margin-top:10px;">
+            <div class="card-inner">
+              <span class="kicker">Clases Asistidas</span>
+              <strong style="font-size:18px; color:#6ee7b7;">${stats.usedCount}</strong>
+              <div style="font-size:11px; color:var(--text-muted);">De ${stats.totalAllowed} permitidas en el ciclo</div>
+            </div>
+            <div class="card-inner">
+              <span class="kicker">Justificadas / Faltas</span>
+              <strong style="font-size:18px; color:var(--sky);">${stats.justifiedInCycle} / <span style="color:#fda4af;">${stats.absentInCycle}</span></strong>
+              <div style="font-size:11px; color:var(--text-muted);">Extra recuperativas: +${stats.extraClasses}</div>
+            </div>
+            <div class="card-inner">
+              <span class="kicker">Saldo del Período</span>
+              <strong style="font-size:18px; color:var(--amber-light);">${stats.remaining}</strong>
+              <div style="font-size:11px; color:var(--text-muted);">Clases restantes por tomar</div>
+            </div>
           </div>
         </section>
 
@@ -2700,12 +2815,15 @@
       const trainer = getStudentTrainer(st);
       const attendedList = stats.cycleSessions.filter(s => s.status === "attended");
       const justifiedList = stats.cycleSessions.filter(s => s.status === "justified");
+      const absentList = stats.cycleSessions.filter(s => s.status === "absent");
 
       const lines = [
-        `📅 *RESUMEN DE ASISTENCIA · FULL GYM*`,
+        `📅 *INFORME DE ASISTENCIA · FULL GYM*`,
         `👤 *Alumno:* ${st.nombre}`,
         `📆 *Período:* ${stats.plan.startDate} al ${stats.plan.renewalDate}`,
-        `✅ *Clases realizadas:* ${stats.usedCount} de ${stats.totalAllowed}${stats.extraClasses > 0 ? ` (incluye +${stats.extraClasses} justificada)` : ""}`,
+        `📋 *Plan:* ${stats.plan.freq} días/sem ($${Number(stats.plan.price || 0).toLocaleString("es-CL")})`,
+        `✅ *Clases asistidas:* ${stats.usedCount} de ${stats.totalAllowed}${stats.extraClasses > 0 ? ` (incluye +${stats.extraClasses} justificada)` : ""}`,
+        `⏳ *Clases restantes:* ${stats.remaining}`,
         `━━━━━━━━━━━━━━━━━━━━━━`
       ];
 
@@ -2721,6 +2839,12 @@
           lines.push(`  • ${formatShortDateES(s.date)} (${s.hour})`);
         });
       }
+      if (absentList.length > 0) {
+        lines.push(`\n*Inasistencias sin justificar:*`);
+        absentList.forEach(s => {
+          lines.push(`  • ${formatShortDateES(s.date)} (${s.hour})`);
+        });
+      }
 
       lines.push(`\n━━━━━━━━━━━━━━━━━━━━━━`);
       lines.push(`👨‍🏫 *${trainer.nombre}* · ${trainer.especialidad || "Personal Trainer"}`);
@@ -2728,6 +2852,53 @@
       const text = encodeURIComponent(lines.join("\n"));
       const phone = (st.phone || "").replace(/\D/g, "");
       window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, "_blank");
+    };
+
+    window.openPeriodAttendanceReportModal = function() {
+      const st = getActiveStudent();
+      const stats = getStudentCycleStats(st);
+      const trainer = getStudentTrainer(st);
+      const attendedList = stats.cycleSessions.filter(s => s.status === "attended");
+      const justifiedList = stats.cycleSessions.filter(s => s.status === "justified");
+      const absentList = stats.cycleSessions.filter(s => s.status === "absent");
+
+      const lines = [
+        `📅 *INFORME DE ASISTENCIA · FULL GYM*`,
+        `👤 *Alumno:* ${st.nombre}`,
+        `📆 *Período:* ${stats.plan.startDate} al ${stats.plan.renewalDate}`,
+        `📋 *Plan:* ${stats.plan.freq} días/sem ($${Number(stats.plan.price || 0).toLocaleString("es-CL")})`,
+        `✅ *Clases asistidas:* ${stats.usedCount} de ${stats.totalAllowed}${stats.extraClasses > 0 ? ` (incluye +${stats.extraClasses} justificada)` : ""}`,
+        `⏳ *Clases restantes:* ${stats.remaining}`,
+        `━━━━━━━━━━━━━━━━━━━━━━`
+      ];
+
+      if (attendedList.length > 0) {
+        lines.push(`\n*Fechas asistidas:*`);
+        attendedList.forEach((s, idx) => {
+          lines.push(`  ${idx + 1}. ${formatShortDateES(s.date)} (${s.hour})`);
+        });
+      } else {
+        lines.push(`\n(Sin asistencias marcadas en agenda para este período)`);
+      }
+      if (justifiedList.length > 0) {
+        lines.push(`\n*Fechas justificadas:*`);
+        justifiedList.forEach(s => {
+          lines.push(`  • ${formatShortDateES(s.date)} (${s.hour})`);
+        });
+      }
+      if (absentList.length > 0) {
+        lines.push(`\n*Inasistencias:*`);
+        absentList.forEach(s => {
+          lines.push(`  • ${formatShortDateES(s.date)} (${s.hour})`);
+        });
+      }
+
+      lines.push(`\n━━━━━━━━━━━━━━━━━━━━━━`);
+      lines.push(`👨‍🏫 *${trainer.nombre}* · ${trainer.especialidad || "Personal Trainer"}`);
+
+      document.getElementById("billingModalTitle").textContent = `Informe de Asistencia · ${st.nombre}`;
+      document.getElementById("billingTextArea").value = lines.join("\n");
+      document.getElementById("billingModal").classList.remove("hidden");
     };
 
     window.changeActiveStudentPlanFreq = function(newFreq) {
@@ -2831,7 +3002,8 @@
               <button onclick="changeAgendaWeek(1)" class="btn btn-dark btn-sm">Siguiente ▶</button>
               <button onclick="copyAgendaDayToNextWeek()" class="btn btn-blue btn-sm" title="Copiar todos los alumnos citados de este día a la misma hora de la próxima semana">📅 Trasladar ${activeDay.name} ➔ Próx. Sem</button>
               <button onclick="copyAgendaFullWeekToNextWeek()" class="btn btn-amber btn-sm" title="Copiar toda la semana (Lunes a Sábado) a la semana siguiente">📆 Trasladar Semana Completa ➔</button>
-              <button onclick="openScheduleReportModal()" class="btn btn-emerald btn-sm">📋 Reporte Horarios</button>
+              <button onclick="openDailyAttendanceReportModal()" class="btn btn-emerald btn-sm" title="Generar informe diario de asistentes para enviar por WhatsApp">📲 Informe Diario</button>
+              <button onclick="openScheduleReportModal()" class="btn btn-dark btn-sm">📋 Reporte Semanal</button>
             </div>
           </div>
 
@@ -3258,6 +3430,51 @@
 
     window.closeScheduleReportModal = function() {
       document.getElementById("scheduleReportModal").classList.add("hidden");
+    };
+
+    window.openDailyAttendanceReportModal = function() {
+      const days = getWeekDays(agendaWeekOffset);
+      const activeDay = days[selectedAgendaDayIdx] || days[0];
+
+      const lines = [
+        `📋 *INFORME DIARIO DE ASISTENCIA · FULL GYM*`,
+        `📅 *Día:* ${activeDay.name} ${activeDay.shortDate} (${activeDay.iso})`,
+        `━━━━━━━━━━━━━━━━━━━━━━`
+      ];
+
+      let totalCited = 0;
+      let totalAttended = 0;
+      let totalJustified = 0;
+      let totalAbsent = 0;
+
+      AGENDA_HOURS.forEach(hr => {
+        const entries = db.agenda[`${activeDay.iso}_${hr}`] || [];
+        if (entries.length === 0) return;
+        const hrTxt = `${String(hr).padStart(2, "0")}:00 hrs`;
+        lines.push(`\n⏰ *${hrTxt}*`);
+        entries.forEach(e => {
+          totalCited++;
+          const st = db.students.find(s => s.id === e.studentId);
+          const name = st ? st.nombre : "Alumno";
+          let icon = "⏳ Pendiente";
+          if (e.status === "attended") { icon = "✅ Asistió"; totalAttended++; }
+          else if (e.status === "justified") { icon = "🔄 Justificada"; totalJustified++; }
+          else if (e.status === "absent") { icon = "❌ Falta"; totalAbsent++; }
+          lines.push(`  • ${name} — ${icon}`);
+        });
+      });
+
+      if (totalCited === 0) {
+        lines.push(`\n(No hay alumnos citados ni asistencias registradas para este día)`);
+      } else {
+        lines.push(`\n━━━━━━━━━━━━━━━━━━━━━━`);
+        lines.push(`📊 *Resumen:* ${totalAttended} asistieron · ${totalJustified} justif. · ${totalAbsent} faltas · ${totalCited} citados`);
+      }
+      lines.push(`*Full Gym · Entrenamiento Personalizado*`);
+
+      document.getElementById("billingModalTitle").textContent = `Informe Diario · ${activeDay.name} ${activeDay.shortDate}`;
+      document.getElementById("billingTextArea").value = lines.join("\n");
+      document.getElementById("billingModal").classList.remove("hidden");
     };
 
     // =========================================================================
@@ -4585,7 +4802,7 @@
         document.getElementById("stFcInput").value = 68;
         document.getElementById("stPlanFreqInput").value = "3";
         document.getElementById("stPlanStartInput").value = getTodayISO();
-        document.getElementById("stPlanPriceInput").value = 85000;
+        document.getElementById("stPlanPriceInput").value = getDefaultPlanPrice("3");
         document.getElementById("stAntecedentesInput").value = "";
       }
       updateStudentModalAnthroPreview();
@@ -4902,7 +5119,7 @@
       window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, "_blank");
     };
 
-    let isMobilePreview = false;
+    let isMobilePreview = true;
     window.toggleMobilePreview = function() {
       isMobilePreview = !isMobilePreview;
       document.body.classList.toggle("mobile-preview-mode", isMobilePreview);
@@ -4981,6 +5198,12 @@
     // BOOTSTRAP
     // =========================================================================
     window.addEventListener("DOMContentLoaded", async () => {
+      document.body.classList.toggle("mobile-preview-mode", isMobilePreview);
+      const btn = document.getElementById("toggleMobilePreviewBtn");
+      if (btn) {
+        btn.textContent = isMobilePreview ? "💻 Vista PC" : "📱 Vista Móvil";
+        btn.className = isMobilePreview ? "btn btn-amber" : "btn btn-dark";
+      }
       await loadDB();
       renderAll();
     });
