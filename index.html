@@ -574,7 +574,7 @@
         <button onclick="document.getElementById('restoreJsonInput').click()" class="btn btn-dark" title="Restaurar copia de seguridad .json">📥 Restaurar BD</button>
         <input type="file" id="restoreJsonInput" accept=".json" style="display:none;" onchange="importLocalBackupJSON(event)" />
         <button type="button" id="cloudSyncHeaderBtn" onclick="openCloudConfigModal()" class="btn btn-dark" title="Conectar y sincronizar con Supabase (Base de datos gratis en la nube)">☁️ Nube DB</button>
-        <button type="button" id="notificationsHeaderBtn" onclick="openNotificationsModal()" class="btn btn-dark" title="Ver y editar renovaciones y continuación de planes">🔔 Notificaciones</button>
+        <button type="button" id="notificationsHeaderBtn" onclick="openNotificationsModal()" class="btn btn-dark" title="Ver y editar renovaciones, vencimientos, congelados y continuación de planes">🔔 Notificaciones y Vencimientos</button>
         <button type="button" id="toggleMobilePreviewBtn" onclick="toggleMobilePreview()" class="btn btn-dark" title="Alternar entre vista PC y vista Móvil">📱 Vista Móvil</button>
         <button onclick="openStudentModal(false)" class="btn btn-amber">+ Nuevo Alumno</button>
       </div>
@@ -1039,13 +1039,13 @@
     </div>
   </div>
 
-  <!-- MODAL: VENTANA APARTE DE NOTIFICACIONES Y CONTINUACIÓN DE PLANES -->
+  <!-- MODAL: VENTANA APARTE DE NOTIFICACIONES Y VENCIMIENTOS -->
   <div id="notificationsModal" class="modal-backdrop hidden no-print">
-    <div class="modal-panel" style="max-width:740px; border-color:var(--amber);">
+    <div class="modal-panel" style="max-width:780px; border-color:var(--amber);">
       <div class="modal-header">
         <div>
-          <span class="kicker">Renovaciones y Continuación de Planes</span>
-          <h3 style="margin:0; font-size:16px; font-weight:800;">🔔 Notificaciones de Vencimiento</h3>
+          <span class="kicker">Renovaciones, Continuación, Congelados y Notas</span>
+          <h3 style="margin:0; font-size:16px; font-weight:800;">🔔 Notificaciones y Vencimientos</h3>
         </div>
         <button onclick="closeNotificationsModal()" class="btn btn-dark btn-sm">✕</button>
       </div>
@@ -2244,17 +2244,17 @@
       const alerts = [];
       db.students.forEach(st => {
         const stats = getStudentCycleStats(st);
-        if (stats.daysLeft <= 7) {
+        if (!st.plan?.frozen && stats.daysLeft <= 7) {
           alerts.push({ id: st.id, isExp: stats.daysLeft < 0 });
         }
       });
 
       if (btn) {
         if (alerts.length > 0) {
-          btn.textContent = `🔔 Notificaciones (${alerts.length})`;
+          btn.textContent = `🔔 Notificaciones y Vencimientos (${alerts.length})`;
           btn.className = "btn btn-amber";
         } else {
-          btn.textContent = "🔔 Notificaciones";
+          btn.textContent = "🔔 Notificaciones y Vencimientos";
           btn.className = "btn btn-dark";
         }
       }
@@ -2269,78 +2269,154 @@
       document.getElementById("notificationsModal").classList.add("hidden");
     };
 
+    function renderNotifStudentCard(st, stats, groupType) {
+      const isFrozen = !!st.plan?.frozen;
+      const isExp = stats.daysLeft < 0;
+      const borderCol = isFrozen
+        ? "var(--sky)"
+        : groupType === "due"
+          ? (isExp ? "var(--rose)" : "var(--amber)")
+          : "var(--border-strong)";
+
+      const badgeHtml = isFrozen
+        ? `<span class="badge badge-sky">❄️ Congelado</span>`
+        : isExp
+          ? `<span class="badge badge-rose">VENCIDA hace ${Math.abs(stats.daysLeft)} día(s)</span>`
+          : stats.daysLeft <= 7
+            ? `<span class="badge badge-amber">Vence en ${stats.daysLeft} día(s)</span>`
+            : `<span class="badge badge-emerald">Al día (${stats.daysLeft}d)</span>`;
+
+      const safeNotes = String(st.plan?.adminNotes || "").replace(/"/g, "&quot;");
+
+      return `
+        <div class="card-inner" style="border-color:${borderCol}; display:flex; flex-direction:column; gap:8px; ${isFrozen ? 'background:rgba(56,189,248,0.08);' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <div>
+              <a href="#resumenClasesPeriodo" onclick="closeNotificationsModal(); goToStudentClassSummary('${st.id}'); return false;"
+                style="color:var(--sky); font-weight:800; font-size:13.5px; text-decoration:underline; cursor:pointer;">
+                👤 ${st.nombre} ➔
+              </a>
+              <span style="margin-left:6px;">${badgeHtml}</span>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                Asistencia en el ciclo: <strong>${stats.usedCount} / ${stats.totalAllowed}</strong> · Quedan: <strong style="color:#6ee7b7;">${stats.remaining} clase(s)</strong>
+              </div>
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button type="button" onclick="closeNotificationsModal(); goToStudentClassSummary('${st.id}');" class="btn btn-dark btn-sm" title="Ir al resumen de asistencia del alumno">📅 Ver Asistencia</button>
+              <button type="button" onclick="toggleFreezeStudent('${st.id}')" class="btn btn-sm ${isFrozen ? 'btn-emerald' : 'btn-blue'}" title="Congelar o descongelar alumno">
+                ${isFrozen ? '▶️ Descongelar' : '❄️ Congelar'}
+              </button>
+              <button type="button" onclick="openBillingModalForStudent('${st.id}')" class="btn btn-emerald btn-sm">💬 Cobro WhatsApp</button>
+            </div>
+          </div>
+
+          <div class="grid-4" style="align-items:end;">
+            <div>
+              <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-muted); margin-bottom:2px;">Plan Semanal</label>
+              <select id="notif_freq_${st.id}" onchange="syncNotifPricePreview('${st.id}', this.value)" class="select" style="padding:5px 6px; font-size:11.5px;">
+                <option value="2" ${String(stats.plan.freq) === "2" ? "selected" : ""}>2 días/sem (8 cl.)</option>
+                <option value="3" ${String(stats.plan.freq) === "3" ? "selected" : ""}>3 días/sem (12 cl.)</option>
+                <option value="4" ${String(stats.plan.freq) === "4" ? "selected" : ""}>4 días/sem (16 cl.)</option>
+                <option value="5" ${String(stats.plan.freq) === "5" ? "selected" : ""}>5 días/sem (25 cl.)</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; font-size:10.5px; font-weight:700; color:var(--amber-light); margin-bottom:2px;">Fecha Recontratación</label>
+              <input type="date" id="notif_start_${st.id}" value="${stats.plan.startDate}"
+                onchange="syncNotifRenewalPreview('${st.id}', this.value)" class="input" style="padding:5px 6px; font-size:11.5px;" />
+            </div>
+            <div>
+              <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-muted); margin-bottom:2px;">Término / Renov.</label>
+              <input type="date" id="notif_end_${st.id}" value="${stats.plan.renewalDate}" class="input" style="padding:5px 6px; font-size:11.5px;" />
+            </div>
+            <div>
+              <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-muted); margin-bottom:2px;">Valor ($ CLP)</label>
+              <input type="number" id="notif_price_${st.id}" step="1000" value="${Number(stats.plan.price) || getDefaultPlanPrice(stats.plan.freq)}" class="input" style="padding:5px 6px; font-size:11.5px;" />
+            </div>
+          </div>
+
+          <div>
+            <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-muted); margin-bottom:2px;">Notas del Alumno (Observaciones, acuerdo de pago, motivo congelación...)</label>
+            <textarea id="notif_notes_${st.id}" rows="2" class="textarea" placeholder="Escribe una nota para este alumno..." style="font-size:11.5px; padding:6px 8px;">${safeNotes}</textarea>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap;">
+            <button type="button" onclick="saveStudentPlanFromNotifications('${st.id}')" class="btn btn-blue btn-sm">💾 Guardar Cambios y Notas</button>
+            <button type="button" onclick="quickRenewFromNotifications('${st.id}')" class="btn btn-amber btn-sm">↻ Renovar Hoy (+1 Mes)</button>
+          </div>
+        </div>
+      `;
+    }
+
     window.renderNotificationsModalBody = function() {
       const body = document.getElementById("notificationsModalBody");
       if (!body) return;
 
-      const list = db.students
-        .map(st => ({ st, stats: getStudentCycleStats(st) }))
-        .filter(item => item.stats.daysLeft <= 7)
+      const enriched = db.students.map(st => ({ st, stats: getStudentCycleStats(st) }));
+      const dueList = enriched
+        .filter(item => !item.st.plan?.frozen && item.stats.daysLeft <= 7)
         .sort((a, b) => a.stats.daysLeft - b.stats.daysLeft);
 
-      if (list.length === 0) {
-        body.innerHTML = `
-          <div class="card-inner" style="text-align:center; padding:18px;">
-            <strong style="color:#6ee7b7;">✓ Todos los planes están al día</strong>
-            <p style="font-size:12px; color:var(--text-muted); margin:4px 0 0 0;">No hay alumnos vencidos ni por vencer en los próximos 7 días.</p>
+      const frozenList = enriched
+        .filter(item => !!item.st.plan?.frozen)
+        .sort((a, b) => a.st.nombre.localeCompare(b.st.nombre, "es"));
+
+      const upToDateList = enriched
+        .filter(item => !item.st.plan?.frozen && item.stats.daysLeft > 7)
+        .sort((a, b) => a.stats.daysLeft - b.stats.daysLeft);
+
+      const htmlParts = [];
+
+      // Sección 1: Vencidos o a punto de vencer (≤ 7 días)
+      htmlParts.push(`
+        <div style="margin-bottom:4px;">
+          <span class="kicker" style="color:var(--amber-light);">⚠️ Vencidos o a punto de vencer (${dueList.length})</span>
+        </div>
+      `);
+      if (dueList.length === 0) {
+        htmlParts.push(`
+          <div class="card-inner" style="text-align:center; padding:12px;">
+            <strong style="color:#6ee7b7;">✓ No hay alumnos vencidos ni por vencer en los próximos 7 días.</strong>
           </div>
-        `;
-        return;
+        `);
+      } else {
+        dueList.forEach(({ st, stats }) => htmlParts.push(renderNotifStudentCard(st, stats, "due")));
       }
 
-      body.innerHTML = list.map(({ st, stats }) => {
-        const isExp = stats.daysLeft < 0;
-        const msg = isExp
-          ? `VENCIDA hace ${Math.abs(stats.daysLeft)} día(s)`
-          : `Vence en ${stats.daysLeft} día(s)`;
-        return `
-          <div class="card-inner" style="border-color:${isExp ? 'var(--rose)' : 'var(--amber)'}; display:flex; flex-direction:column; gap:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <div>
-                <a href="#resumenClasesPeriodo" onclick="closeNotificationsModal(); goToStudentClassSummary('${st.id}'); return false;"
-                  style="color:var(--sky); font-weight:800; font-size:13.5px; text-decoration:underline; cursor:pointer;">
-                  👤 ${st.nombre} ➔
-                </a>
-                <span class="badge ${isExp ? 'badge-rose' : 'badge-amber'}" style="margin-left:6px;">${msg}</span>
-                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
-                  Clases tomadas en el ciclo: <strong>${stats.usedCount} / ${stats.totalAllowed}</strong> · Quedan: <strong>${stats.remaining}</strong>
-                </div>
-              </div>
-              <button type="button" onclick="openBillingModalForStudent('${st.id}')" class="btn btn-emerald btn-sm">💬 Cobro WhatsApp</button>
-            </div>
-
-            <div class="grid-4" style="align-items:end;">
-              <div>
-                <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-muted); margin-bottom:2px;">Plan Semanal</label>
-                <select id="notif_freq_${st.id}" onchange="syncNotifPricePreview('${st.id}', this.value)" class="select" style="padding:5px 6px; font-size:11.5px;">
-                  <option value="2" ${String(stats.plan.freq) === "2" ? "selected" : ""}>2 días/sem (8 cl.)</option>
-                  <option value="3" ${String(stats.plan.freq) === "3" ? "selected" : ""}>3 días/sem (12 cl.)</option>
-                  <option value="4" ${String(stats.plan.freq) === "4" ? "selected" : ""}>4 días/sem (16 cl.)</option>
-                  <option value="5" ${String(stats.plan.freq) === "5" ? "selected" : ""}>5 días/sem (25 cl.)</option>
-                </select>
-              </div>
-              <div>
-                <label style="display:block; font-size:10.5px; font-weight:700; color:var(--amber-light); margin-bottom:2px;">Inicio Continuación</label>
-                <input type="date" id="notif_start_${st.id}" value="${stats.plan.startDate}"
-                  onchange="syncNotifRenewalPreview('${st.id}', this.value)" class="input" style="padding:5px 6px; font-size:11.5px;" />
-              </div>
-              <div>
-                <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-muted); margin-bottom:2px;">Término / Renov.</label>
-                <input type="date" id="notif_end_${st.id}" value="${stats.plan.renewalDate}" class="input" style="padding:5px 6px; font-size:11.5px;" />
-              </div>
-              <div>
-                <label style="display:block; font-size:10.5px; font-weight:700; color:var(--text-muted); margin-bottom:2px;">Valor ($ CLP)</label>
-                <input type="number" id="notif_price_${st.id}" step="1000" value="${Number(stats.plan.price) || getDefaultPlanPrice(stats.plan.freq)}" class="input" style="padding:5px 6px; font-size:11.5px;" />
-              </div>
-            </div>
-
-            <div style="display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap;">
-              <button type="button" onclick="saveStudentPlanFromNotifications('${st.id}')" class="btn btn-blue btn-sm">💾 Guardar Continuación</button>
-              <button type="button" onclick="quickRenewFromNotifications('${st.id}')" class="btn btn-amber btn-sm">↻ Renovar Hoy (+1 Mes)</button>
-            </div>
+      // Sección 2: Congelados (si existen)
+      if (frozenList.length > 0) {
+        htmlParts.push(`
+          <div style="margin-top:10px; border-top:1px solid var(--border); padding-top:10px;">
+            <span class="kicker" style="color:var(--sky);">❄️ Alumnos Congelados (${frozenList.length})</span>
           </div>
-        `;
-      }).join("");
+        `);
+        frozenList.forEach(({ st, stats }) => htmlParts.push(renderNotifStudentCard(st, stats, "frozen")));
+      }
+
+      // Sección 3: Alumnos al día
+      htmlParts.push(`
+        <div style="margin-top:10px; border-top:1px solid var(--border); padding-top:10px;">
+          <span class="kicker" style="color:#6ee7b7;">✅ Alumnos al Día (${upToDateList.length})</span>
+        </div>
+      `);
+      if (upToDateList.length === 0) {
+        htmlParts.push(`<div class="card-inner" style="font-size:12px; color:var(--text-muted);">No hay otros alumnos al día.</div>`);
+      } else {
+        upToDateList.forEach(({ st, stats }) => htmlParts.push(renderNotifStudentCard(st, stats, "ok")));
+      }
+
+      body.innerHTML = htmlParts.join("");
+    };
+
+    window.toggleFreezeStudent = function(studentId) {
+      const st = db.students.find(s => s.id === studentId);
+      if (!st) return;
+      if (!st.plan) st.plan = {};
+      st.plan.frozen = !st.plan.frozen;
+      saveDB();
+      renderAll();
+      renderNotificationsModalBody();
+      showToast(st.plan.frozen ? `❄️ ${st.nombre} quedó congelado` : `▶️ ${st.nombre} fue descongelado`);
     };
 
     window.syncNotifPricePreview = function(studentId, newFreq) {
@@ -2361,17 +2437,19 @@
       const startDate = document.getElementById(`notif_start_${studentId}`)?.value || st.plan.startDate;
       const renewalDate = document.getElementById(`notif_end_${studentId}`)?.value || addOneCalendarMonth(startDate);
       const price = parseInt(document.getElementById(`notif_price_${studentId}`)?.value, 10) || getDefaultPlanPrice(freq);
+      const adminNotes = document.getElementById(`notif_notes_${studentId}`)?.value || "";
 
       st.plan.freq = String(freq);
       st.plan.startDate = startDate;
       st.plan.renewalDate = renewalDate;
       st.plan.price = price;
+      st.plan.adminNotes = adminNotes;
       st.plan.customTotalClasses = getPlanMonthlyClasses(freq);
 
       saveDB();
       renderAll();
       renderNotificationsModalBody();
-      showToast(`✓ Continuación de plan guardada para ${st.nombre}`);
+      showToast(`✓ Plan y notas guardados para ${st.nombre}`);
     };
 
     window.quickRenewFromNotifications = function(studentId) {
@@ -2379,12 +2457,15 @@
       if (!st) return;
       const freq = document.getElementById(`notif_freq_${studentId}`)?.value || st.plan.freq;
       const price = parseInt(document.getElementById(`notif_price_${studentId}`)?.value, 10) || getDefaultPlanPrice(freq);
+      const adminNotes = document.getElementById(`notif_notes_${studentId}`)?.value ?? (st.plan.adminNotes || "");
       const today = getTodayISO();
 
       st.plan.freq = String(freq);
       st.plan.startDate = today;
       st.plan.renewalDate = addOneCalendarMonth(today);
       st.plan.price = price;
+      st.plan.adminNotes = adminNotes;
+      st.plan.frozen = false;
       st.plan.customTotalClasses = getPlanMonthlyClasses(freq);
       st.plan.extraClasses = 0;
       st.plan.importedAttended = 0;
